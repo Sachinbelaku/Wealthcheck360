@@ -4,8 +4,8 @@
   "description": "Executive 360° Financial Diagnostics, Pillar Health Scoring & Multi-Class Wealth Management Advisory",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#090D16",
-  "theme_color": "#D4AF37",
+  "background_color": "#090B16",
+  "theme_color": "#6366F1",
   "orientation": "any",
   "prefer_related_applications": false,
   "icons": [

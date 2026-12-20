@@ -140,16 +140,16 @@
       const submitBtn = document.getElementById('btn-auth-submit');
 
       if (mode === 'signin') {
-        signInBtn?.classList.add('bg-gold-primary', 'text-black');
+        signInBtn?.classList.add('bg-gold-primary', 'text-white');
         signInBtn?.classList.remove('text-slate-300');
-        signUpBtn?.classList.remove('bg-gold-primary', 'text-black');
+        signUpBtn?.classList.remove('bg-gold-primary', 'text-white');
         signUpBtn?.classList.add('text-slate-300');
         nameField?.classList.add('hidden');
         if (submitBtn) submitBtn.textContent = 'Sign In to WealthCheck 360';
       } else {
-        signUpBtn?.classList.add('bg-gold-primary', 'text-black');
+        signUpBtn?.classList.add('bg-gold-primary', 'text-white');
         signUpBtn?.classList.remove('text-slate-300');
-        signInBtn?.classList.remove('bg-gold-primary', 'text-black');
+        signInBtn?.classList.remove('bg-gold-primary', 'text-white');
         signInBtn?.classList.add('text-slate-300');
         nameField?.classList.remove('hidden');
         if (submitBtn) submitBtn.textContent = 'Create Account & Start';
@@ -412,10 +412,10 @@
       score = Math.min(96, Math.max(25, Math.round(score)));
 
       let grade = 'B-';
-      let color = '#D4AF37';
+      let color = '#6366F1';
       if (score >= 90) { grade = 'AAA'; color = '#10B981'; }
-      else if (score >= 80) { grade = 'A'; color = '#34D399'; }
-      else if (score >= 70) { grade = 'B-'; color = '#FBBF24'; }
+      else if (score >= 80) { grade = 'A'; color = '#22D3EE'; }
+      else if (score >= 70) { grade = 'B-'; color = '#818CF8'; }
       else { grade = 'C'; color = '#F97316'; }
 
       document.getElementById('teaser-score-num').textContent = score;
@@ -1061,14 +1061,15 @@
     ctx.lineTo(getX(0), padTop + plotH);
     ctx.closePath();
     const grad = ctx.createLinearGradient(0, padTop, 0, padTop + plotH);
-    grad.addColorStop(0, 'rgba(212, 175, 55, 0.25)');
-    grad.addColorStop(1, 'rgba(212, 175, 55, 0.0)');
+    grad.addColorStop(0, 'rgba(99, 102, 241, 0.32)');
+    grad.addColorStop(0.6, 'rgba(34, 211, 238, 0.12)');
+    grad.addColorStop(1, 'rgba(99, 102, 241, 0.0)');
     ctx.fillStyle = grad;
     ctx.fill();
 
     // Optimized Stroke
     ctx.beginPath();
-    ctx.strokeStyle = '#D4AF37';
+    ctx.strokeStyle = '#818CF8';
     ctx.lineWidth = 3;
     trajectory.forEach((d, i) => {
       const x = getX(d.month);
@@ -1261,7 +1262,7 @@
                 <div class="relative w-20 h-20 flex-shrink-0 flex items-center justify-center">
                   <svg class="w-20 h-20 transform -rotate-90" viewBox="0 0 100 100">
                     <circle cx="50" cy="50" r="40" stroke="rgba(255,255,255,0.1)" stroke-width="8" fill="none" />
-                    <circle cx="50" cy="50" r="40" stroke="#D4AF37" stroke-width="8" stroke-dasharray="251.2" stroke-dashoffset="${251.2 * (1 - Math.round(analysis.finalScore)/100)}" stroke-linecap="round" fill="none" />
+                    <circle cx="50" cy="50" r="40" stroke="#6366F1" stroke-width="8" stroke-dasharray="251.2" stroke-dashoffset="${251.2 * (1 - Math.round(analysis.finalScore)/100)}" stroke-linecap="round" fill="none" />
                   </svg>
                   <div class="absolute inset-0 flex flex-col items-center justify-center">
                     <span class="text-xl font-bold font-mono text-white leading-none">${Math.round(analysis.finalScore)}</span>
@@ -1851,7 +1852,7 @@
               <span class="font-mono text-gold-light">Current: 28% ➔ Target: 45%</span>
             </div>
             <div class="w-full h-3.5 rounded-full bg-white/10 overflow-hidden relative">
-              <div class="h-full bg-gradient-to-r from-blue-500 via-amber-400 to-gold-primary rounded-full" style="width: ${(analysis.savings.currentSavingsRate / 50) * 100}%;"></div>
+              <div class="h-full bg-gradient-to-r from-indigo-500 via-cyan-400 to-emerald-400 rounded-full" style="width: ${(analysis.savings.currentSavingsRate / 50) * 100}%;"></div>
             </div>
             <div class="flex justify-between text-[9px] text-slate-400 font-mono">
               <span>0%</span>
@@ -1918,7 +1919,7 @@
             <div class="p-3 rounded-xl bg-gold-primary/10 border border-gold-primary/30 flex flex-col justify-between">
               <div>
                 <div class="flex items-center justify-between mb-1">
-                  <span class="px-2 py-0.5 rounded text-[9px] font-bold bg-gold-primary text-black uppercase">Move 02 • HIGH PRIORITY</span>
+                  <span class="px-2 py-0.5 rounded text-[9px] font-bold bg-gold-primary text-white uppercase">Move 02 • HIGH PRIORITY</span>
                   <span class="text-[10px] font-mono text-slate-300">Before April 2026</span>
                 </div>
                 <h3 class="text-xs font-bold text-white">Switch to New Tax Regime & Set Up NPS</h3>
@@ -2139,17 +2140,17 @@
 
     if (mode === 'slides') {
       container?.classList.add('presentation-mode-active');
-      btnSlides?.classList.add('bg-gold-primary', 'text-black');
+      btnSlides?.classList.add('bg-gold-primary', 'text-white');
       btnSlides?.classList.remove('text-slate-300');
-      btnDeck?.classList.remove('bg-gold-primary', 'text-black');
+      btnDeck?.classList.remove('bg-gold-primary', 'text-white');
       btnDeck?.classList.add('text-slate-300');
       if (navControls) navControls.style.display = 'flex';
       goToSlide(state.reportSlide || 1);
     } else {
       container?.classList.remove('presentation-mode-active');
-      btnDeck?.classList.add('bg-gold-primary', 'text-black');
+      btnDeck?.classList.add('bg-gold-primary', 'text-white');
       btnDeck?.classList.remove('text-slate-300');
-      btnSlides?.classList.remove('bg-gold-primary', 'text-black');
+      btnSlides?.classList.remove('bg-gold-primary', 'text-white');
       btnSlides?.classList.add('text-slate-300');
       if (navControls) navControls.style.display = 'none';
       document.querySelectorAll('.report-slide-card').forEach(c => c.classList.remove('active'));
@@ -2209,7 +2210,7 @@
     const toast = document.getElementById('app-toast');
     if (!toast) return;
     toast.textContent = message;
-    toast.className = `fixed bottom-6 right-6 z-50 px-4 py-3 rounded-xl text-xs font-semibold shadow-2xl transition-all duration-300 transform translate-y-0 opacity-100 ${type === 'error' ? 'bg-red-500 text-white' : 'bg-gold-primary text-black'}`;
+    toast.className = `fixed bottom-6 right-6 z-50 px-4 py-3 rounded-xl text-xs font-semibold shadow-2xl transition-all duration-300 transform translate-y-0 opacity-100 ${type === 'error' ? 'bg-red-500 text-white' : 'bg-gold-primary text-white border border-indigo-300/30'}`;
     setTimeout(() => {
       toast.className = 'fixed bottom-6 right-6 z-50 px-4 py-3 rounded-xl text-xs font-semibold shadow-2xl transition-all duration-300 transform translate-y-12 opacity-0 pointer-events-none';
     }, 3500);

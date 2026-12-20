@@ -7,7 +7,7 @@
   
   <!-- PWA Meta Tags -->
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#080C14">
+  <meta name="theme-color" content="#090B16">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="WealthCheck 360">
@@ -23,12 +23,12 @@
         extend: {
           colors: {
             gold: {
-              primary: '#D4AF37',
-              light: '#F3E8B6',
-              dark: '#997B20'
+              primary: '#6366F1',
+              light: '#A5B4FC',
+              dark: '#4338CA'
             },
-            sapphire: '#3B82F6',
-            obsidian: '#080C14'
+            sapphire: '#22D3EE',
+            obsidian: '#090B16'
           }
         }
       }
@@ -38,10 +38,10 @@
   <!-- Custom Luxury Stylesheet -->
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body class="bg-[#080C14] text-slate-100 min-h-screen flex flex-col selection:bg-gold-primary selection:text-black">
+<body class="bg-[#090B16] text-slate-100 min-h-screen flex flex-col selection:bg-gold-primary selection:text-white">
 
   <!-- PWA INSTALL BANNER -->
-  <div id="pwa-install-banner" class="hidden no-print bg-gradient-to-r from-amber-500/20 via-gold-primary/20 to-amber-500/20 border-b border-gold-primary/30 px-4 py-2 flex items-center justify-between text-xs transition">
+  <div id="pwa-install-banner" class="hidden no-print bg-gradient-to-r from-indigo-500/20 via-gold-primary/20 to-cyan-500/20 border-b border-gold-primary/30 px-4 py-2 flex items-center justify-between text-xs transition">
     <div class="flex items-center gap-3">
       <img src="icons/Icon-192.png" alt="App Icon" class="w-6 h-6 rounded-md shadow border border-gold-primary/40">
       <div>
@@ -50,18 +50,18 @@
       </div>
     </div>
     <div class="flex items-center gap-2">
-      <button id="btn-install-pwa" class="px-3 py-1 rounded-lg bg-gold-primary text-black font-bold text-xs hover:bg-gold-light transition shadow">Install</button>
+      <button id="btn-install-pwa" class="px-3 py-1 rounded-lg bg-gold-primary text-white font-bold text-xs hover:bg-indigo-400 transition shadow">Install</button>
       <button id="btn-dismiss-pwa" class="text-slate-400 hover:text-white p-1 text-sm">&times;</button>
     </div>
   </div>
 
   <!-- APPLICATION GLOBAL HEADER -->
-  <header class="no-print border-b border-white/10 sticky top-0 bg-[#080C14]/90 backdrop-blur-xl z-40 px-4 lg:px-8 py-3 flex items-center justify-between">
+  <header class="no-print border-b border-white/10 sticky top-0 bg-[#090B16]/90 backdrop-blur-xl z-40 px-4 lg:px-8 py-3 flex items-center justify-between">
     <div class="flex items-center gap-6">
       <!-- Logo Branding -->
       <div class="flex items-center gap-2.5 cursor-pointer" onclick="window.AppRouter.navigate('landing')">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 via-gold-primary to-amber-700 p-0.5 shadow-lg shadow-gold-primary/20 flex items-center justify-center">
-          <div class="w-full h-full bg-[#080C14] rounded-[10px] flex items-center justify-center font-serif font-black text-gold-light text-base">360</div>
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-400 via-gold-primary to-cyan-400 p-0.5 shadow-lg shadow-gold-primary/25 flex items-center justify-center">
+          <div class="w-full h-full bg-[#090B16] rounded-[10px] flex items-center justify-center font-serif font-black text-gold-light text-base">360</div>
         </div>
         <div>
           <span class="text-lg font-bold font-serif tracking-tight gradient-gold-text">WealthCheck 360</span>
@@ -92,12 +92,12 @@
 
       <!-- Currency Switcher -->
       <select id="currency-selector" class="bg-white/5 border border-white/10 rounded-xl px-2.5 py-1 text-xs text-white font-mono focus:outline-none cursor-pointer">
-        <option value="INR" class="bg-[#0E1424]">₹ INR</option>
-        <option value="USD" class="bg-[#0E1424]">$ USD</option>
-        <option value="EUR" class="bg-[#0E1424]">€ EUR</option>
-        <option value="GBP" class="bg-[#0E1424]">£ GBP</option>
-        <option value="AED" class="bg-[#0E1424]">AED</option>
-        <option value="SGD" class="bg-[#0E1424]">S$ SGD</option>
+        <option value="INR" class="bg-[#131629]">₹ INR</option>
+        <option value="USD" class="bg-[#131629]">$ USD</option>
+        <option value="EUR" class="bg-[#131629]">€ EUR</option>
+        <option value="GBP" class="bg-[#131629]">£ GBP</option>
+        <option value="AED" class="bg-[#131629]">AED</option>
+        <option value="SGD" class="bg-[#131629]">S$ SGD</option>
       </select>
 
       <!-- Firebase Cloud Sync Pill -->
@@ -113,7 +113,7 @@
   </header>
 
   <!-- SECONDARY COCKPIT TABS BAR (Shown inside app views) -->
-  <div id="cockpit-tabs-bar" class="hidden no-print bg-[#0B101D] border-b border-white/10 px-4 lg:px-8 py-2 overflow-x-auto flex items-center justify-between gap-4">
+  <div id="cockpit-tabs-bar" class="hidden no-print bg-[#0D1021] border-b border-white/10 px-4 lg:px-8 py-2 overflow-x-auto flex items-center justify-between gap-4">
     <div class="flex items-center gap-2 min-w-max">
       <button class="nav-tab-btn active" data-tab="dashboard">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
@@ -171,7 +171,7 @@
       <!-- HERO SECTION -->
       <div class="relative overflow-hidden pt-12 pb-20 px-4 lg:px-8 border-b border-white/10">
         <!-- Ambient Glowing Background Orbs -->
-        <div class="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[400px] bg-gradient-to-r from-gold-primary/10 via-amber-500/10 to-sapphire/10 blur-[130px] -z-10 pointer-events-none"></div>
+        <div class="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[400px] bg-gradient-to-r from-indigo-500/15 via-violet-500/12 to-cyan-400/12 blur-[130px] -z-10 pointer-events-none"></div>
 
         <div class="max-w-6xl mx-auto text-center space-y-6">
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold-primary/10 border border-gold-primary/30 text-gold-light text-xs font-semibold tracking-wider uppercase mb-2">
@@ -221,7 +221,7 @@
 
       <!-- INTERACTIVE LIVE DIAGNOSTIC TEASER WIDGET -->
       <div class="max-w-5xl mx-auto px-4 lg:px-8 -mt-10 relative z-20">
-        <div class="glass-panel p-6 sm:p-8 border border-gold-primary/40 shadow-2xl bg-[#0E1528]/95 backdrop-blur-2xl">
+        <div class="glass-panel p-6 sm:p-8 border border-gold-primary/40 shadow-2xl bg-[#131629]/95 backdrop-blur-2xl">
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-white/10">
             <div>
               <span class="text-xs font-bold text-gold-light tracking-widest uppercase">Instant Interactive Preview</span>
@@ -268,7 +268,7 @@
                 <svg class="w-full h-full transform -rotate-90" viewBox="0 0 200 200">
                   <circle cx="100" cy="100" r="80" stroke="rgba(255,255,255,0.08)" stroke-width="16" fill="transparent" />
                   <circle id="teaser-gauge-circle" cx="100" cy="100" r="80" 
-                          stroke="#D4AF37" stroke-width="16" stroke-linecap="round" fill="transparent"
+                          stroke="#6366F1" stroke-width="16" stroke-linecap="round" fill="transparent"
                           stroke-dasharray="502.65" stroke-dashoffset="150" class="gauge-svg-circle" />
                 </svg>
                 <div class="absolute inset-0 flex flex-col items-center justify-center">
@@ -386,7 +386,7 @@
       </div>
 
       <!-- WEALTH CLASS SPECTRUM MATRIX -->
-      <div class="bg-[#0B101D] border-y border-white/10 py-16 px-4 lg:px-8">
+      <div class="bg-[#0D1021] border-y border-white/10 py-16 px-4 lg:px-8">
         <div class="max-w-6xl mx-auto">
           <div class="text-center max-w-3xl mx-auto mb-10">
             <span class="text-xs font-bold text-gold-light tracking-widest uppercase">Multi-Tier Personalization</span>
@@ -483,7 +483,7 @@
 
           <!-- Package 2: Pro Wealth Report (Most Popular) -->
           <div class="pricing-card featured flex flex-col justify-between">
-            <div class="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-gold-primary text-black font-bold text-[10px] uppercase tracking-wider shadow-lg">
+            <div class="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-gold-primary text-white font-bold text-[10px] uppercase tracking-wider shadow-lg">
               ⭐ Most Popular Report
             </div>
             <div>
@@ -513,7 +513,7 @@
           <!-- Package 3: Private Client Dossier -->
           <div class="pricing-card flex flex-col justify-between">
             <div>
-              <span class="text-xs font-bold uppercase text-amber-300 tracking-wider">Private Client</span>
+              <span class="text-xs font-bold uppercase text-cyan-300 tracking-wider">Private Client</span>
               <h3 class="text-2xl font-bold text-white mt-1">Family Office Dossier</h3>
               <p class="text-xs text-slate-400 mt-1">Comprehensive one-time report and advisory review for affluent families.</p>
               <div class="my-6">
@@ -539,7 +539,7 @@
       </div>
 
       <!-- FOOTER -->
-      <footer class="border-t border-white/10 bg-[#06090F] py-12 px-4 lg:px-8 text-center text-xs text-slate-400 space-y-3">
+      <footer class="border-t border-white/10 bg-[#060711] py-12 px-4 lg:px-8 text-center text-xs text-slate-400 space-y-3">
         <div class="flex items-center justify-center gap-2 font-serif text-white font-bold text-base">
           <span class="gradient-gold-text">WealthCheck 360</span>
         </div>
@@ -583,7 +583,7 @@
             <svg class="w-full h-full transform -rotate-90" viewBox="0 0 200 200">
               <circle cx="100" cy="100" r="80" stroke="rgba(255,255,255,0.08)" stroke-width="16" fill="transparent" />
               <circle id="gauge-progress-circle" class="gauge-svg-circle" cx="100" cy="100" r="80" 
-                      stroke="#D4AF37" stroke-width="16" stroke-linecap="round" fill="transparent"
+                      stroke="#6366F1" stroke-width="16" stroke-linecap="round" fill="transparent"
                       stroke-dasharray="502.65" stroke-dashoffset="140" />
             </svg>
             <div class="absolute inset-0 flex flex-col items-center justify-center">
@@ -700,7 +700,7 @@
         <div class="flex flex-wrap items-center gap-2.5">
           <!-- View Switcher: Interactive Slides vs Continuous Deck -->
           <div class="flex items-center bg-black/50 border border-white/10 rounded-xl p-1 text-xs">
-            <button id="btn-report-mode-slides" class="px-3 py-1.5 rounded-lg font-semibold transition active bg-gold-primary text-black">
+            <button id="btn-report-mode-slides" class="px-3 py-1.5 rounded-lg font-semibold transition active bg-gold-primary text-white">
               🎴 Slide Deck
             </button>
             <button id="btn-report-mode-deck" class="px-3 py-1.5 rounded-lg font-semibold text-slate-300 hover:text-white transition">
@@ -1201,7 +1201,7 @@
 
         <!-- Pro Wealth Report -->
         <div class="pricing-card featured flex flex-col justify-between">
-          <div class="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-gold-primary text-black font-bold text-[10px] uppercase tracking-wider shadow-lg">
+          <div class="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-gold-primary text-white font-bold text-[10px] uppercase tracking-wider shadow-lg">
             ⭐ Recommended For Wealth Builders
           </div>
           <div>
@@ -1231,7 +1231,7 @@
         <!-- Private Client Dossier -->
         <div class="pricing-card flex flex-col justify-between">
           <div>
-            <span class="text-xs font-bold uppercase text-amber-300 tracking-wider">Private Client</span>
+            <span class="text-xs font-bold uppercase text-cyan-300 tracking-wider">Private Client</span>
             <h3 class="text-2xl font-bold text-white mt-1">Family Office Dossier</h3>
             <p class="text-xs text-slate-400 mt-1">Comprehensive one-time report and advisory review for affluent families.</p>
             <div class="my-6">
@@ -1274,7 +1274,7 @@
 
       <!-- Auth Tabs: Sign In vs Sign Up -->
       <div class="flex rounded-xl bg-white/5 p-1 my-5 text-xs font-semibold">
-        <button id="auth-tab-signin" onclick="window.AppRouter.setAuthTab('signin')" class="flex-1 py-2 rounded-lg bg-gold-primary text-black font-bold transition">Sign In</button>
+        <button id="auth-tab-signin" onclick="window.AppRouter.setAuthTab('signin')" class="flex-1 py-2 rounded-lg bg-gold-primary text-white font-bold transition">Sign In</button>
         <button id="auth-tab-signup" onclick="window.AppRouter.setAuthTab('signup')" class="flex-1 py-2 rounded-lg text-slate-300 hover:text-white transition">Create Account</button>
       </div>
 
@@ -1313,8 +1313,8 @@
   <!-- FEATURE UPGRADE MODAL (One-Time Report Unlock) -->
   <div id="upgrade-modal" class="modal-backdrop no-print">
     <div class="modal-container p-6 sm:p-8 text-center max-w-lg">
-      <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-amber-400 to-gold-primary p-0.5 mx-auto mb-4 shadow-xl shadow-gold-primary/30 flex items-center justify-center">
-        <div class="w-full h-full bg-[#0E1424] rounded-[14px] flex items-center justify-center text-2xl">
+      <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-indigo-400 via-gold-primary to-cyan-400 p-0.5 mx-auto mb-4 shadow-xl shadow-gold-primary/30 flex items-center justify-center">
+        <div class="w-full h-full bg-[#131629] rounded-[14px] flex items-center justify-center text-2xl">
           🔒
         </div>
       </div>
@@ -1402,7 +1402,7 @@
   <!-- FLOATING AI COPILOT LAUNCHER BUTTON -->
   <button id="btn-open-ai-copilot" class="floating-ai-btn no-print" title="Consult WealthCheck Copilot">
     <span class="pulse-indicator"></span>
-    <svg class="w-4 h-4 text-slate-900" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
     <span>AI Copilot</span>
   </button>
 

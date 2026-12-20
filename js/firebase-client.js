@@ -419,7 +419,7 @@ const FirebaseSync = {
     if (u && u.isLoggedIn) {
       let tierBadge = '';
       if (u.tier === 'private_client') {
-        tierBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/20 text-amber-300 border border-amber-400/40">👑 PRIVATE CLIENT</span>';
+        tierBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-400/20 text-cyan-300 border border-cyan-400/40">👑 PRIVATE CLIENT</span>';
       } else if (u.tier === 'pro') {
         tierBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-gold-primary/20 text-gold-light border border-gold-primary/40">⭐ PRO REPORT</span>';
       } else {
@@ -435,7 +435,7 @@ const FirebaseSync = {
               ${u.tier !== 'private_client' ? '<button onclick="window.AppRouter.navigate(\'pricing\')" class="text-[10px] text-gold-light hover:underline font-semibold ml-1">Upgrade</button>' : ''}
             </div>
           </div>
-          <button onclick="window.AppRouter.openAuthModal()" class="w-8 h-8 rounded-full bg-gradient-to-tr from-gold-primary to-amber-200 text-black font-bold text-xs flex items-center justify-center shadow-md border border-white/20 hover:scale-105 transition" title="User Profile / Manage Account">
+          <button onclick="window.AppRouter.openAuthModal()" class="w-8 h-8 rounded-full bg-gradient-to-tr from-indigo-500 to-cyan-400 text-white font-bold text-xs flex items-center justify-center shadow-md border border-white/25 hover:scale-105 transition" title="User Profile / Manage Account">
             ${(u.fullName || 'C').charAt(0).toUpperCase()}
           </button>
         </div>
