@@ -1,0 +1,1561 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>WealthCheck 360 - The World's #1 Financial Health Diagnostics Platform</title>
+  
+  <!-- PWA Meta Tags -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#080C14">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="WealthCheck 360">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="icon" type="image/png" href="icons/Icon-192.png">
+
+  <!-- Tailwind CSS CDN for Modern Layout & Utilities -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            gold: {
+              primary: '#D4AF37',
+              light: '#F3E8B6',
+              dark: '#997B20'
+            },
+            sapphire: '#3B82F6',
+            obsidian: '#080C14'
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Custom Luxury Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-[#080C14] text-slate-100 min-h-screen flex flex-col selection:bg-gold-primary selection:text-black">
+
+  <!-- PWA INSTALL BANNER -->
+  <div id="pwa-install-banner" class="hidden no-print bg-gradient-to-r from-amber-500/20 via-gold-primary/20 to-amber-500/20 border-b border-gold-primary/30 px-4 py-2 flex items-center justify-between text-xs transition">
+    <div class="flex items-center gap-3">
+      <img src="icons/Icon-192.png" alt="App Icon" class="w-6 h-6 rounded-md shadow border border-gold-primary/40">
+      <div>
+        <p class="font-bold text-white">Install WealthCheck 360 PWA</p>
+        <p class="text-slate-300 text-[11px] hidden sm:block">Add to home screen for native mobile performance & offline diagnostics.</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button id="btn-install-pwa" class="px-3 py-1 rounded-lg bg-gold-primary text-black font-bold text-xs hover:bg-gold-light transition shadow">Install</button>
+      <button id="btn-dismiss-pwa" class="text-slate-400 hover:text-white p-1 text-sm">&times;</button>
+    </div>
+  </div>
+
+  <!-- APPLICATION GLOBAL HEADER -->
+  <header class="no-print border-b border-white/10 sticky top-0 bg-[#080C14]/90 backdrop-blur-xl z-40 px-4 lg:px-8 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-6">
+      <!-- Logo Branding -->
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="window.AppRouter.navigate('landing')">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 via-gold-primary to-amber-700 p-0.5 shadow-lg shadow-gold-primary/20 flex items-center justify-center">
+          <div class="w-full h-full bg-[#080C14] rounded-[10px] flex items-center justify-center font-serif font-black text-gold-light text-base">360</div>
+        </div>
+        <div>
+          <span class="text-lg font-bold font-serif tracking-tight gradient-gold-text">WealthCheck 360</span>
+          <span class="hidden md:inline-block ml-2 text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-white/5 border border-white/10 text-slate-400">Wealth Diagnostic Advisory</span>
+        </div>
+      </div>
+
+      <!-- Public / Main Nav Links -->
+      <nav class="hidden lg:flex items-center gap-1 text-xs font-semibold">
+        <button onclick="window.AppRouter.navigate('landing')" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/5 transition">Overview</button>
+        <button onclick="window.AppRouter.navigate('services')" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/5 transition">Services</button>
+        <button onclick="window.AppRouter.navigate('dashboard')" class="px-3 py-1.5 rounded-lg text-gold-light hover:text-white hover:bg-gold-primary/10 transition">Diagnostic Cockpit</button>
+        <button onclick="window.AppRouter.navigate('pricing')" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/5 transition">Pricing & Plans</button>
+        <button onclick="window.WealthAICopilot.open()" class="px-3 py-1.5 rounded-lg bg-gold-primary/10 border border-gold-primary/30 text-gold-light hover:text-white hover:bg-gold-primary/20 transition flex items-center gap-1">
+          <svg class="w-3.5 h-3.5 text-gold-light" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+          AI Copilot
+        </button>
+      </nav>
+    </div>
+
+    <!-- Right Header Controls: Currency, Supabase Pill, Auth / User Avatar -->
+    <div class="flex items-center gap-3">
+      <!-- Dynamic Wealth Tier Badge (Calculated from Client Income) -->
+      <div id="header-wealth-selector-container" class="hidden sm:flex items-center gap-1.5 bg-white/5 border border-white/10 rounded-xl px-2.5 py-1 text-xs">
+        <span class="text-slate-400 text-[11px]">Tier:</span>
+        <span id="header-tier-name" class="text-gold-light font-semibold">Upper Middle</span>
+      </div>
+
+      <!-- Currency Switcher -->
+      <select id="currency-selector" class="bg-white/5 border border-white/10 rounded-xl px-2.5 py-1 text-xs text-white font-mono focus:outline-none cursor-pointer">
+        <option value="INR" class="bg-[#0E1424]">₹ INR</option>
+        <option value="USD" class="bg-[#0E1424]">$ USD</option>
+        <option value="EUR" class="bg-[#0E1424]">€ EUR</option>
+        <option value="GBP" class="bg-[#0E1424]">£ GBP</option>
+        <option value="AED" class="bg-[#0E1424]">AED</option>
+        <option value="SGD" class="bg-[#0E1424]">S$ SGD</option>
+      </select>
+
+      <!-- Firebase Cloud Sync Pill -->
+      <div id="firebase-status-pill" title="Click to configure Firebase Cloud Sync" class="hidden sm:flex px-3 py-1 text-xs rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 items-center gap-1.5 cursor-pointer hover:bg-emerald-500/20 transition">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Cloud Sync
+      </div>
+
+      <!-- User Auth Container -->
+      <div id="header-auth-container">
+        <!-- Rendered dynamically by SupabaseSync.updateUserUI() -->
+      </div>
+    </div>
+  </header>
+
+  <!-- SECONDARY COCKPIT TABS BAR (Shown inside app views) -->
+  <div id="cockpit-tabs-bar" class="hidden no-print bg-[#0B101D] border-b border-white/10 px-4 lg:px-8 py-2 overflow-x-auto flex items-center justify-between gap-4">
+    <div class="flex items-center gap-2 min-w-max">
+      <button class="nav-tab-btn active" data-tab="dashboard">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+        360 Diagnostic
+      </button>
+
+      <button class="nav-tab-btn" data-tab="report">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+        Executive 360 Report
+      </button>
+
+      <button class="nav-tab-btn" data-tab="simulator">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+        What-If Sandbox
+      </button>
+
+      <button class="nav-tab-btn" data-tab="firedrill">
+        <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+        Crisis Fire-Drill & Leakage
+      </button>
+
+      <button class="nav-tab-btn" data-tab="assessment">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+        Data Inputs
+      </button>
+
+      <button onclick="window.WealthAICopilot.open()" class="nav-tab-btn bg-gold-primary/10 border border-gold-primary/30 text-gold-light hover:bg-gold-primary/20 flex items-center gap-1.5 font-bold">
+        <svg class="w-4 h-4 text-gold-light" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+        AI Copilot
+      </button>
+    </div>
+
+    <!-- Mode Selector: Manual vs AA Auto-Sync -->
+    <div class="flex items-center gap-2 bg-white/5 border border-white/10 rounded-xl px-3 py-1.5 min-w-max">
+      <span class="text-xs text-slate-300">Manual</span>
+      <label class="relative inline-flex items-center cursor-pointer">
+        <input type="checkbox" id="mode-switch-checkbox" class="sr-only peer">
+        <div class="w-9 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-sapphire"></div>
+      </label>
+      <span class="text-xs font-semibold text-sapphire flex items-center gap-1">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        AA Auto-Sync
+      </span>
+    </div>
+  </div>
+
+  <!-- MAIN APP ROUTING VIEWS CONTAINER -->
+  <main class="flex-1 w-full mx-auto">
+
+    <!-- ==================================================================== -->
+    <!-- VIEW 1: PUBLIC SERVICES & FEATURES LANDING PAGE -->
+    <!-- ==================================================================== -->
+    <section id="view-landing" class="view-fade-in w-full">
+      
+      <!-- HERO SECTION -->
+      <div class="relative overflow-hidden pt-12 pb-20 px-4 lg:px-8 border-b border-white/10">
+        <!-- Ambient Glowing Background Orbs -->
+        <div class="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[400px] bg-gradient-to-r from-gold-primary/10 via-amber-500/10 to-sapphire/10 blur-[130px] -z-10 pointer-events-none"></div>
+
+        <div class="max-w-6xl mx-auto text-center space-y-6">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold-primary/10 border border-gold-primary/30 text-gold-light text-xs font-semibold tracking-wider uppercase mb-2">
+            <span class="w-2 h-2 rounded-full bg-gold-primary animate-ping"></span>
+            Independent • Unbiased • Comprehensive Wealth Standards
+          </div>
+
+          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-serif font-black tracking-tight text-white leading-tight">
+            The World's #1 Personal Financial <br class="hidden sm:block">
+            <span class="gradient-gold-text">Health Diagnostics Platform</span>
+          </h1>
+
+          <p class="text-base sm:text-lg text-slate-300 max-w-3xl mx-auto leading-relaxed">
+            Move beyond superficial budgeting apps. Get an unsparing, private wealth diagnostic view of your balance sheet: expose hidden 62% mega-cap fund duplication, pinpoint family protection gaps, reclaim ₹84,500+ in annual tax alpha, and defend against the 18-month probate court lock.
+          </p>
+
+          <div class="flex flex-wrap items-center justify-center gap-4 pt-4">
+            <button onclick="window.AppRouter.startFreeCockpit()" class="btn-gold text-sm py-3 px-8 shadow-xl shadow-gold-primary/30">
+              Launch Free Diagnostic Cockpit &rarr;
+            </button>
+            <button onclick="window.AppRouter.navigate('pricing')" class="btn-outline text-sm py-3 px-6">
+              View Subscription Plans
+            </button>
+          </div>
+
+          <!-- Proof Metrics Bar -->
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto pt-10 text-center border-t border-white/10 mt-10">
+            <div>
+              <p class="text-2xl lg:text-3xl font-mono font-bold text-white">₹1,200+ Cr</p>
+              <p class="text-xs text-slate-400 mt-1">Personal Assets Diagnosed</p>
+            </div>
+            <div>
+              <p class="text-2xl lg:text-3xl font-mono font-bold text-gold-light">40+ Banks</p>
+              <p class="text-xs text-slate-400 mt-1">RBI Account Aggregator Sync</p>
+            </div>
+            <div>
+              <p class="text-2xl lg:text-3xl font-mono font-bold text-emerald-400">₹84,500</p>
+              <p class="text-xs text-slate-400 mt-1">Avg Annual Tax Reclaim</p>
+            </div>
+            <div>
+              <p class="text-2xl lg:text-3xl font-mono font-bold text-sapphire">100%</p>
+              <p class="text-xs text-slate-400 mt-1">Fiduciary & Zero-Commission</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE LIVE DIAGNOSTIC TEASER WIDGET -->
+      <div class="max-w-5xl mx-auto px-4 lg:px-8 -mt-10 relative z-20">
+        <div class="glass-panel p-6 sm:p-8 border border-gold-primary/40 shadow-2xl bg-[#0E1528]/95 backdrop-blur-2xl">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-white/10">
+            <div>
+              <span class="text-xs font-bold text-gold-light tracking-widest uppercase">Instant Interactive Preview</span>
+              <h3 class="text-xl font-bold text-white mt-1">Test Drive Your 360 Health Gauge Right Now</h3>
+              <p class="text-xs text-slate-300">Drag income and expense levers below to see live health score response.</p>
+            </div>
+            <button onclick="window.AppRouter.startFreeCockpit()" class="btn-gold text-xs py-2 px-5 whitespace-nowrap">
+              Unlock Full In-Depth Analysis &rarr;
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center pt-6">
+            <!-- Sliders -->
+            <div class="md:col-span-7 space-y-5">
+              <div>
+                <div class="flex items-center justify-between text-xs mb-1.5">
+                  <span class="text-slate-300 font-semibold">Monthly Net Income</span>
+                  <span id="teaser-income-val" class="font-mono text-gold-light font-bold">₹1,35,000 / mo</span>
+                </div>
+                <input type="range" id="teaser-slider-income" min="40000" max="600000" step="5000" value="135000">
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between text-xs mb-1.5">
+                  <span class="text-slate-300 font-semibold">Monthly Living Expenses</span>
+                  <span id="teaser-expense-val" class="font-mono text-white font-bold">₹42,000 / mo</span>
+                </div>
+                <input type="range" id="teaser-slider-expenses" min="15000" max="300000" step="2500" value="42000">
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between text-xs mb-1.5">
+                  <span class="text-slate-300 font-semibold">Liquid Emergency Reserves</span>
+                  <span id="teaser-savings-val" class="font-mono text-emerald-400 font-bold">₹6,00,000</span>
+                </div>
+                <input type="range" id="teaser-slider-savings" min="50000" max="2500000" step="25000" value="600000">
+              </div>
+            </div>
+
+            <!-- Mini Live Radial Gauge -->
+            <div class="md:col-span-5 flex flex-col items-center justify-center text-center p-4 rounded-2xl bg-white/5 border border-white/10">
+              <span class="text-[11px] uppercase tracking-wider text-slate-400">Simulated Health Score</span>
+              <div class="relative w-36 h-36 flex items-center justify-center my-2">
+                <svg class="w-full h-full transform -rotate-90" viewBox="0 0 200 200">
+                  <circle cx="100" cy="100" r="80" stroke="rgba(255,255,255,0.08)" stroke-width="16" fill="transparent" />
+                  <circle id="teaser-gauge-circle" cx="100" cy="100" r="80" 
+                          stroke="#D4AF37" stroke-width="16" stroke-linecap="round" fill="transparent"
+                          stroke-dasharray="502.65" stroke-dashoffset="150" class="gauge-svg-circle" />
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                  <span id="teaser-score-num" class="text-3xl font-black font-mono text-white">74</span>
+                  <span id="teaser-score-grade" class="text-[11px] font-bold text-gold-light">Grade B-</span>
+                </div>
+              </div>
+              <p id="teaser-score-verdict" class="text-xs text-slate-300 font-medium">Emergency Runway: 14.3 Months</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- COMPREHENSIVE SERVICES WE PROVIDE -->
+      <div id="services-section" class="max-w-6xl mx-auto px-4 lg:px-8 py-20">
+        <div class="text-center max-w-3xl mx-auto mb-14">
+          <span class="text-xs font-bold text-gold-light tracking-widest uppercase">Our Core Advisory Services</span>
+          <h2 class="text-3xl sm:text-4xl font-serif font-bold text-white mt-2">Engineered for Maximum Client Alpha & Precision</h2>
+          <p class="text-sm text-slate-300 mt-2">Every feature is designed to eliminate financial vulnerabilities that traditional banks and automated brokers overlook.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          
+          <!-- Service 1 -->
+          <div class="service-feature-card">
+            <div class="w-12 h-12 rounded-xl bg-gold-primary/10 border border-gold-primary/30 text-gold-primary flex items-center justify-center text-2xl mb-4">
+              🎯
+            </div>
+            <h3 class="text-lg font-bold text-white mb-2">360° Financial Health Index</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Multi-pillar algorithmic scoring engine assessing liquidity runway, solvency, and cash drag across single and dual-income family structures.
+            </p>
+            <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs text-gold-light">
+              <span>Dynamic Green/Amber/Red Zones</span>
+              <span>&rarr;</span>
+            </div>
+          </div>
+
+          <!-- Service 2 -->
+          <div class="service-feature-card">
+            <div class="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 flex items-center justify-center text-2xl mb-4">
+              🛡️
+            </div>
+            <h3 class="text-lg font-bold text-white mb-2">Human Life Value (HLV) Shield</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              True income replacement modeling. Exposes the dangerous "Corporate Term Fallacy" where relying solely on employer cover leaves dependents vulnerable between career shifts.
+            </p>
+            <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs text-emerald-400">
+              <span>Pure Term Gap Calculator</span>
+              <span>&rarr;</span>
+            </div>
+          </div>
+
+          <!-- Service 3 -->
+          <div class="service-feature-card">
+            <div class="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400 flex items-center justify-center text-2xl mb-4">
+              🔍
+            </div>
+            <h3 class="text-lg font-bold text-white mb-2">Portfolio Overlap & Clutter Audit</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Unmasks duplicated stock holdings across mutual funds. Detects when 5+ bluechip funds hold 62% in the exact same 5 mega-cap companies while charging multiple expense ratios.
+            </p>
+            <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs text-amber-400">
+              <span>5-Stock Mega-Cap Audit</span>
+              <span>&rarr;</span>
+            </div>
+          </div>
+
+          <!-- Service 4 -->
+          <div class="service-feature-card">
+            <div class="w-12 h-12 rounded-xl bg-sapphire/10 border border-sapphire/30 text-sapphire flex items-center justify-center text-2xl mb-4">
+              💎
+            </div>
+            <h3 class="text-lg font-bold text-white mb-2">Dual-Regime Tax Alpha & Harvesting</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Automated comparison between Old and New Tax Regimes. Identifies Section 80CCD NPS deductions and executes Section 112A annual ₹1.25L tax-free capital gains harvesting.
+            </p>
+            <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs text-sapphire">
+              <span>Reclaim ₹84,500/yr Net Cashflow</span>
+              <span>&rarr;</span>
+            </div>
+          </div>
+
+          <!-- Service 5 -->
+          <div class="service-feature-card">
+            <div class="w-12 h-12 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 flex items-center justify-center text-2xl mb-4">
+              ⚖️
+            </div>
+            <h3 class="text-lg font-bold text-white mb-2">Estate Succession & Probate Defense</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Nominee audit across all Demats and bank deposits. Identifies missing or outdated nominees to eliminate the 18 to 24-month probate freeze hazard when heirs need access.
+            </p>
+            <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs text-red-400">
+              <span>Probate Freeze Mitigation</span>
+              <span>&rarr;</span>
+            </div>
+          </div>
+
+          <!-- Service 6 -->
+          <div class="service-feature-card">
+            <div class="w-12 h-12 rounded-xl bg-purple-500/10 border border-purple-500/30 text-purple-400 flex items-center justify-center text-2xl mb-4">
+              🚀
+            </div>
+            <h3 class="text-lg font-bold text-white mb-2">What-If Compounding Sandbox</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Interactive scenario modeling with real-time feedback. Slide savings boosts or debt prepayments to simulate score elevation and 12-month net worth trajectory.
+            </p>
+            <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs text-purple-400">
+              <span>Real-Time Trajectory Engine</span>
+              <span>&rarr;</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- WEALTH CLASS SPECTRUM MATRIX -->
+      <div class="bg-[#0B101D] border-y border-white/10 py-16 px-4 lg:px-8">
+        <div class="max-w-6xl mx-auto">
+          <div class="text-center max-w-3xl mx-auto mb-10">
+            <span class="text-xs font-bold text-gold-light tracking-widest uppercase">Multi-Tier Personalization</span>
+            <h2 class="text-2xl sm:text-3xl font-serif font-bold text-white mt-1">Catering to Every Stage of Wealth Creation</h2>
+            <p class="text-xs text-slate-300 mt-1">Our diagnostic rules dynamically recalibrate based on your exact wealth class bracket.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div class="p-5 rounded-2xl bg-white/5 border border-white/10">
+              <span class="text-xs font-bold text-slate-400 uppercase">Tier 1</span>
+              <h4 class="text-base font-bold text-white mt-1">Middle Class</h4>
+              <p class="text-xs font-mono text-gold-light mt-0.5">₹6L - ₹24L / year</p>
+              <ul class="text-xs text-slate-300 mt-3 space-y-2">
+                <li>• DTI containment below 30%</li>
+                <li>• 6-Month emergency buffer creation</li>
+                <li>• Personal pure term life insurance</li>
+                <li>• Disciplined automated SIPs</li>
+              </ul>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-white/5 border border-gold-primary/30 bg-gold-primary/5">
+              <span class="text-xs font-bold text-gold-light uppercase">Tier 2 (Most Common)</span>
+              <h4 class="text-base font-bold text-white mt-1">Upper Middle Class</h4>
+              <p class="text-xs font-mono text-gold-light mt-0.5">₹24L - ₹65L / year</p>
+              <ul class="text-xs text-slate-300 mt-3 space-y-2">
+                <li>• Dual-regime tax optimization</li>
+                <li>• Consolidating 6+ mutual funds</li>
+                <li>• Super Top-Up health shield</li>
+                <li>• Child education goal ringfencing</li>
+              </ul>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-white/5 border border-white/10">
+              <span class="text-xs font-bold text-slate-400 uppercase">Tier 3</span>
+              <h4 class="text-base font-bold text-white mt-1">Emerging Affluent</h4>
+              <p class="text-xs font-mono text-gold-light mt-0.5">₹65L - ₹1.5Cr / year</p>
+              <ul class="text-xs text-slate-300 mt-3 space-y-2">
+                <li>• Lifestyle creep audit</li>
+                <li>• Annual LTCG tax harvesting</li>
+                <li>• 70/20/10 asset allocation glidepath</li>
+                <li>• Cross-institution nominee updates</li>
+              </ul>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-white/5 border border-white/10">
+              <span class="text-xs font-bold text-slate-400 uppercase">Tier 4</span>
+              <h4 class="text-base font-bold text-white mt-1">High Net Worth (HNW)</h4>
+              <p class="text-xs font-mono text-gold-light mt-0.5">₹1.5Cr - ₹5Cr / year</p>
+              <ul class="text-xs text-slate-300 mt-3 space-y-2">
+                <li>• Registered estate will drafting</li>
+                <li>• Private family trust structuring</li>
+                <li>• Multi-entity tax alpha</li>
+                <li>• Alternative & sovereign asset hedges</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRICING & SUBSCRIPTION TIERS SECTION -->
+      <div id="pricing-section" class="max-w-6xl mx-auto px-4 lg:px-8 py-20">
+        <div class="text-center max-w-3xl mx-auto mb-12">
+          <span class="text-xs font-bold text-gold-light tracking-widest uppercase">Subscribe-Based Service</span>
+          <h2 class="text-3xl sm:text-4xl font-serif font-bold text-white mt-2">Transparent Subscription Plans</h2>
+          <p class="text-sm text-slate-300 mt-2">Unlock deep diagnostic modules, automated tax harvesting calculators, and executive PDF reports with zero commission bias.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
+          
+          <!-- Plan 1: Explorer (Free) -->
+          <div class="pricing-card flex flex-col justify-between">
+            <div>
+              <span class="text-xs font-bold uppercase text-slate-400 tracking-wider">Explorer</span>
+              <h3 class="text-2xl font-bold text-white mt-1">Free Tier</h3>
+              <p class="text-xs text-slate-400 mt-1">Basic financial health scan for curious individuals.</p>
+              <div class="my-6">
+                <span class="text-4xl font-mono font-bold text-white">₹0</span>
+                <span class="text-xs text-slate-400">/ forever</span>
+              </div>
+              <ul class="text-xs text-slate-300 space-y-3 pb-6 border-t border-white/10 pt-4">
+                <li class="flex items-center gap-2">✓ Basic 360° Financial Health Score</li>
+                <li class="flex items-center gap-2">✓ Emergency Runway & DTI Ratio Check</li>
+                <li class="flex items-center gap-2">✓ Community Peer Benchmark averages</li>
+                <li class="flex items-center gap-2 text-gold-light">✓ <strong>3 AI Copilot Inquiries</strong> / month</li>
+                <li class="flex items-center gap-2 text-slate-500">✗ Detailed 5-Stock Overlap Breakdown</li>
+                <li class="flex items-center gap-2 text-slate-500">✗ Dual-Regime Tax Alpha Calculator</li>
+                <li class="flex items-center gap-2 text-slate-500">✗ Executive 9-Section PDF Export</li>
+              </ul>
+            </div>
+            <button onclick="window.AppRouter.selectPlan('free')" class="btn-outline w-full justify-center text-xs py-3 mt-4">
+              Current Plan / Select Free
+            </button>
+          </div>
+
+          <!-- Plan 2: Pro Wealth (Most Popular) -->
+          <div class="pricing-card featured flex flex-col justify-between">
+            <div class="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-gold-primary text-black font-bold text-[10px] uppercase tracking-wider shadow-lg">
+              ⭐ Most Popular Advisory
+            </div>
+            <div>
+              <span class="text-xs font-bold uppercase text-gold-light tracking-wider">Pro Wealth Plan</span>
+              <h3 class="text-2xl font-bold text-white mt-1">Full Diagnostic Suite</h3>
+              <p class="text-xs text-slate-300 mt-1">For working professionals seeking actionable wealth alpha.</p>
+              <div class="my-6">
+                <span class="text-4xl font-mono font-bold text-gold-light">₹799</span>
+                <span class="text-xs text-slate-300">/ month</span>
+                <span class="block text-[11px] text-emerald-400 mt-0.5">Billed annually (Save ₹2,400)</span>
+              </div>
+              <ul class="text-xs text-slate-200 space-y-3 pb-6 border-t border-white/10 pt-4 font-medium">
+                <li class="flex items-center gap-2 text-white">✓ <strong>Complete 6-Pillar Deep Breakdown</strong></li>
+                <li class="flex items-center gap-2 text-white">✓ <strong>Unlimited WealthCheck AI Copilot</strong></li>
+                <li class="flex items-center gap-2 text-white">✓ <strong>5-Stock Mega-Cap Overlap Detection</strong></li>
+                <li class="flex items-center gap-2 text-white">✓ <strong>Dual-Regime Tax Reclaim Engine</strong></li>
+                <li class="flex items-center gap-2 text-white">✓ <strong>What-If Net Worth Simulation Sandbox</strong></li>
+                <li class="flex items-center gap-2 text-white">✓ <strong>Executive 9-Section Printable PDF Dossier</strong></li>
+                <li class="flex items-center gap-2 text-white">✓ Unlimited Re-Assessments & Progress Tracking</li>
+              </ul>
+            </div>
+            <button onclick="window.AppRouter.selectPlan('pro')" class="btn-gold w-full justify-center text-xs py-3 mt-4">
+              Activate Pro Plan &rarr;
+            </button>
+          </div>
+
+          <!-- Plan 3: Private Client -->
+          <div class="pricing-card flex flex-col justify-between">
+            <div>
+              <span class="text-xs font-bold uppercase text-amber-300 tracking-wider">Private Client</span>
+              <h3 class="text-2xl font-bold text-white mt-1">Family Office Suite</h3>
+              <p class="text-xs text-slate-400 mt-1">For affluent families and business leaders.</p>
+              <div class="my-6">
+                <span class="text-4xl font-mono font-bold text-white">₹2,499</span>
+                <span class="text-xs text-slate-400">/ month</span>
+                <span class="block text-[11px] text-slate-400 mt-0.5">Annual concierge membership</span>
+              </div>
+              <ul class="text-xs text-slate-300 space-y-3 pb-6 border-t border-white/10 pt-4">
+                <li class="flex items-center gap-2">✓ <strong>Everything in Pro Wealth Plan</strong></li>
+                <li class="flex items-center gap-2">✓ <strong>Unlimited Priority AI Copilot Advisory</strong></li>
+                <li class="flex items-center gap-2">✓ <strong>Direct RBI Account Aggregator Live Sync</strong></li>
+                <li class="flex items-center gap-2">✓ <strong>Estate Will & Succession Legal Audit</strong></li>
+                <li class="flex items-center gap-2">✓ Annual 1-on-1 Review with Senior Wealth Advisory Specialist</li>
+                <li class="flex items-center gap-2">✓ Multi-Entity & Family Trust Structuring Advice</li>
+              </ul>
+            </div>
+            <button onclick="window.AppRouter.selectPlan('private_client')" class="btn-outline w-full justify-center text-xs py-3 mt-4 hover:border-gold-primary">
+              Subscribe to Private Client
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- FOOTER -->
+      <footer class="border-t border-white/10 bg-[#06090F] py-12 px-4 lg:px-8 text-center text-xs text-slate-400 space-y-3">
+        <div class="flex items-center justify-center gap-2 font-serif text-white font-bold text-base">
+          <span class="gradient-gold-text">WealthCheck 360</span>
+        </div>
+        <p class="max-w-xl mx-auto">
+          WealthCheck 360 operates with strict fiduciary standards. All diagnostic calculations, tax regime comparisons, and Human Life Value metrics follow institutional wealth management and comprehensive financial planning benchmarks.
+        </p>
+        <p class="text-slate-500 pt-4">© 2026 WealthCheck 360 Inc. All rights reserved. Progressive Web App (PWA) Architecture.</p>
+      </footer>
+    </section>
+
+    <!-- ==================================================================== -->
+    <!-- VIEW 2: 360 DIAGNOSTIC COCKPIT (App Dashboard) -->
+    <!-- ==================================================================== -->
+    <div id="view-dashboard" class="hidden view-fade-in max-w-7xl mx-auto px-4 lg:px-8 py-6 space-y-6">
+
+      <!-- ACCOUNT AGGREGATOR BANNER -->
+      <div id="aa-connect-panel" class="hidden no-print p-5 glass-panel border border-sapphire/40 relative overflow-hidden">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sapphire/20 text-sapphire border border-sapphire/30 uppercase tracking-wider">RBI Account Aggregator Framework</span>
+            <h3 class="text-base font-bold text-white mt-1">Direct Bank Data Synchronizer</h3>
+            <p class="text-xs text-slate-300 mt-0.5">Instant live fetch of verified savings, term deposits, mutual funds & liabilities across 40+ banks (HDFC, ICICI, SBI).</p>
+          </div>
+          <button id="btn-fetch-aa" class="btn-gold whitespace-nowrap bg-gradient-to-r from-sapphire to-blue-600 text-white shadow-sapphire/30">
+            <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+            Fetch Verified Bank Data
+          </button>
+        </div>
+      </div>
+
+      <!-- HERO GAUGE & ADVISOR HEADLINE -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Animated 360 SVG Radial Gauge -->
+        <div class="lg:col-span-5 glass-panel p-6 flex flex-col items-center justify-center text-center relative overflow-hidden">
+          <div class="absolute top-0 right-0 w-48 h-48 bg-gold-primary/5 rounded-full blur-2xl -z-10"></div>
+          <span class="text-xs uppercase tracking-widest text-slate-400 font-semibold mb-2">360° Financial Health Index</span>
+
+          <!-- Gauge SVG -->
+          <div class="relative w-52 h-52 flex items-center justify-center my-2">
+            <svg class="w-full h-full transform -rotate-90" viewBox="0 0 200 200">
+              <circle cx="100" cy="100" r="80" stroke="rgba(255,255,255,0.08)" stroke-width="16" fill="transparent" />
+              <circle id="gauge-progress-circle" class="gauge-svg-circle" cx="100" cy="100" r="80" 
+                      stroke="#D4AF37" stroke-width="16" stroke-linecap="round" fill="transparent"
+                      stroke-dasharray="502.65" stroke-dashoffset="140" />
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <span id="gauge-score-value" class="text-5xl font-black font-mono tracking-tight text-white">72</span>
+              <span id="gauge-score-grade" class="text-xs font-bold font-sans mt-0.5 text-gold-light">Grade: B-</span>
+              <span class="text-[10px] text-slate-400 uppercase tracking-widest">Score / 100</span>
+            </div>
+          </div>
+
+          <p id="gauge-status-headline" class="text-sm font-bold text-gold-light mt-1">Solid with Strategic Gaps</p>
+          <div class="mt-4 flex items-center gap-2">
+            <button id="btn-view-full-report" class="btn-gold text-xs py-2 px-4">
+              <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+              View Full 360 Report
+            </button>
+            <button onclick="window.print()" class="btn-outline text-xs py-2 px-3" title="Print Report">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Advisor Headline & Priority Action Brief -->
+        <div class="lg:col-span-7 flex flex-col justify-between space-y-4">
+          <div class="glass-panel p-6 border-l-4 border-l-gold-primary">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold text-gold-light tracking-widest uppercase">Chief Financial Advisor Diagnosis</span>
+              <button onclick="window.WealthAICopilot.open('Give me an actionable execution plan to fix my primary financial vulnerability identified in the diagnosis.')" class="px-2.5 py-1 rounded-lg bg-gold-primary/10 border border-gold-primary/30 text-gold-light hover:bg-gold-primary/20 text-[11px] font-bold flex items-center gap-1.5 transition">
+                <svg class="w-3.5 h-3.5 text-gold-light" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                Ask Copilot &rarr;
+              </button>
+            </div>
+            <div id="advisor-headline-brief" class="text-sm md:text-base font-medium text-slate-200 mt-2 leading-relaxed">
+              Analyzing your financial diagnostic markers...
+            </div>
+          </div>
+
+          <div class="glass-panel p-6">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold text-slate-300 uppercase tracking-wider">Top Priority Action Items</span>
+              <button onclick="window.AppRouter.navigate('report')" class="text-xs text-gold-light hover:underline font-semibold">View All Roadmap &rarr;</button>
+            </div>
+            <div id="dashboard-quick-actions" class="space-y-2.5">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6 PILLAR DIAGNOSTIC METRIC CARDS -->
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300">The 6 Pillars of Financial Health</h3>
+          <span class="text-xs text-slate-400">Click any card to inspect analysis</span>
+        </div>
+        <div id="pillar-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+
+      <!-- PEER BENCHMARK COHORT COMPARISON -->
+      <div class="glass-panel p-6 border border-white/10">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 pb-3 border-b border-white/10">
+          <div>
+            <span class="text-xs font-bold text-gold-light tracking-widest uppercase">Cohort Intelligence</span>
+            <h3 class="text-lg font-bold text-white mt-0.5">Peer Benchmarking vs <span id="peer-tier-name" class="gradient-gold-text">Upper Middle Class</span></h3>
+          </div>
+          <span class="text-xs font-mono text-slate-400">Bracket: <strong id="peer-income-range" class="text-white">₹24L - ₹65L</strong></span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center my-4">
+          <div class="p-4 rounded-xl bg-white/5 border border-white/10">
+            <span class="text-xs text-slate-400">Your Savings Rate</span>
+            <p id="peer-user-savings-rate" class="text-3xl font-bold font-mono text-white mt-1">28%</p>
+          </div>
+          <div class="p-4 rounded-xl bg-white/5 border border-white/10">
+            <span class="text-xs text-slate-400">Peer Cohort Average</span>
+            <p id="peer-avg-savings-rate" class="text-3xl font-bold font-mono text-slate-400 mt-1">28%</p>
+          </div>
+          <div class="p-4 rounded-xl bg-white/5 border border-gold-primary/30">
+            <span class="text-xs text-gold-light">Optimal Target Rate</span>
+            <p id="peer-optimal-savings-rate" class="text-3xl font-bold font-mono text-gold-light mt-1">35%</p>
+          </div>
+        </div>
+
+        <div id="peer-lifestyle-creep-warning" class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-300 leading-relaxed">
+          <!-- Dynamic alert -->
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ==================================================================== -->
+    <!-- VIEW 3: FULL 360 EXECUTIVE DIAGNOSTIC REPORT (GAMMA SLIDE DECK) -->
+    <!-- ==================================================================== -->
+    <div id="view-report" class="hidden view-fade-in max-w-7xl mx-auto px-4 lg:px-8 py-6">
+      <!-- Executive Report Master Toolbar (no-print) -->
+      <div class="glass-panel p-4 md:p-5 mb-6 border border-gold-primary/30 flex flex-col md:flex-row md:items-center justify-between gap-4 no-print shadow-2xl relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-80 h-32 bg-gold-primary/5 rounded-full blur-2xl pointer-events-none"></div>
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-gold-primary/15 border border-gold-primary/40 flex items-center justify-center text-gold-light text-xl font-bold shadow-md">
+            ✦
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-gold-light tracking-wider uppercase">Executive Wealth Diagnostic Dossier</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-gold-primary/20 text-gold-light border border-gold-primary/30">9 Presentation Slides</span>
+              <span id="report-pro-badge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Pro Verified</span>
+            </div>
+            <h2 class="text-lg md:text-xl font-serif font-bold text-white mt-0.5">WealthCheck 360 Executive Dossier</h2>
+          </div>
+        </div>
+
+        <!-- Mode Toggles & Print Actions -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <!-- View Switcher: Interactive Slides vs Continuous Deck -->
+          <div class="flex items-center bg-black/50 border border-white/10 rounded-xl p-1 text-xs">
+            <button id="btn-report-mode-slides" class="px-3 py-1.5 rounded-lg font-semibold transition active bg-gold-primary text-black">
+              🎴 Slide Deck
+            </button>
+            <button id="btn-report-mode-deck" class="px-3 py-1.5 rounded-lg font-semibold text-slate-300 hover:text-white transition">
+              📜 All Slides
+            </button>
+          </div>
+
+          <!-- Slide Navigator (Active in Slide Deck mode) -->
+          <div id="report-slide-nav-controls" class="flex items-center gap-1.5 bg-black/50 border border-white/10 rounded-xl px-2.5 py-1 text-xs">
+            <button id="btn-prev-slide" class="p-1 rounded hover:bg-white/10 text-slate-300 transition" title="Previous Slide">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+            </button>
+            <span id="current-slide-indicator" class="font-mono text-xs font-semibold px-2 text-gold-light">Slide 1 of 9</span>
+            <button id="btn-next-slide" class="p-1 rounded hover:bg-white/10 text-slate-300 transition" title="Next Slide">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+            </button>
+          </div>
+
+          <!-- Print / Save as PDF Button -->
+          <button id="btn-print-report" class="btn-gold text-xs py-2 px-4 shadow-lg shadow-gold-primary/20 flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+            <span>Print / Save PDF Dossier</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Slide Jump Navigation Pills (no-print) -->
+      <div id="slide-jump-pills" class="flex items-center gap-2 overflow-x-auto pb-4 mb-6 no-print scrollbar-none text-xs">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <!-- Report Slides Container -->
+      <div id="report-view-container" class="presentation-mode-active">
+        <!-- Rendered dynamically by renderExecutiveReport() -->
+      </div>
+    </div>
+
+    <!-- ==================================================================== -->
+    <!-- VIEW 4: WHAT-IF SCENARIO SIMULATION SANDBOX -->
+    <!-- ==================================================================== -->
+    <div id="view-simulator" class="hidden view-fade-in max-w-7xl mx-auto px-4 lg:px-8 py-6 space-y-6">
+      <div class="glass-panel p-6 border-b border-gold-primary/30">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs font-bold text-gold-light tracking-widest uppercase">Financial Sandbox</span>
+            <h2 class="text-2xl font-bold text-white mt-1">What-If Wealth Acceleration Simulator</h2>
+            <p class="text-xs text-slate-300 mt-1">Model strategic changes to your cashflow and protections, and witness real-time score elevation and 12-month net worth compounding.</p>
+          </div>
+          
+          <div class="flex items-center gap-4 bg-white/5 border border-white/10 rounded-2xl p-4">
+            <div>
+              <span class="text-[11px] text-slate-400 block">Baseline Score</span>
+              <span id="sim-current-score" class="text-2xl font-bold font-mono text-slate-300">72</span>
+            </div>
+            <div class="text-xl text-slate-500">&rarr;</div>
+            <div>
+              <span class="text-[11px] text-gold-light block">Optimized Score</span>
+              <div class="flex items-baseline gap-1.5">
+                <span id="sim-projected-score" class="text-3xl font-bold font-mono text-gold-light">87</span>
+                <span id="sim-score-delta" class="text-xs font-bold text-emerald-400">+15 pts</span>
+              </div>
+            </div>
+            <div class="border-l border-white/10 pl-4">
+              <span class="text-[11px] text-slate-400 block">12-Mo Net Worth Alpha</span>
+              <span id="sim-12m-alpha" class="text-xl font-bold font-mono text-emerald-400">+₹3.8 Lakhs</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 glass-panel p-6 space-y-6">
+          <h3 class="text-sm font-bold text-white uppercase tracking-wider">Adjustment Levers</h3>
+
+          <div>
+            <div class="flex items-center justify-between text-xs mb-2">
+              <span class="font-semibold text-slate-200">🚀 Monthly Savings Booster</span>
+              <span id="val-savings-boost" class="font-mono text-gold-light font-bold">₹0/mo</span>
+            </div>
+            <input type="range" id="slider-savings-boost" min="0" max="100000" step="5000" value="0">
+            <span class="text-[11px] text-slate-400 mt-1 block">Redirects discretionary spending into liquid reserves & SIPs.</span>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between text-xs mb-2">
+              <span class="font-semibold text-slate-200">⚖️ Prepay / Refinance EMI</span>
+              <span id="val-emi-reduction" class="font-mono text-gold-light font-bold">₹0/mo</span>
+            </div>
+            <input type="range" id="slider-emi-reduction" min="0" max="50000" step="2500" value="0">
+            <span class="text-[11px] text-slate-400 mt-1 block">Reduces monthly debt burden to lower DTI ratio below 30%.</span>
+          </div>
+
+          <div class="space-y-3 pt-4 border-t border-white/10">
+            <label class="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/10 cursor-pointer hover:border-gold-primary/30 transition">
+              <div>
+                <span class="text-xs font-semibold text-white block">🛡️ Procure Independent Term Cover</span>
+                <span class="text-[11px] text-slate-400">Eliminates unhedged family vulnerability</span>
+              </div>
+              <input type="checkbox" id="sim-toggle-term" class="w-4 h-4 rounded text-gold-primary focus:ring-0">
+            </label>
+
+            <label class="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/10 cursor-pointer hover:border-gold-primary/30 transition">
+              <div>
+                <span class="text-xs font-semibold text-white block">💎 Implement LTCG Tax Harvesting</span>
+                <span class="text-[11px] text-slate-400">Harvests ₹1.25L at 0% tax & switches to New Regime</span>
+              </div>
+              <input type="checkbox" id="sim-toggle-tax" class="w-4 h-4 rounded text-gold-primary focus:ring-0">
+            </label>
+
+            <label class="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/10 cursor-pointer hover:border-gold-primary/30 transition">
+              <div>
+                <span class="text-xs font-semibold text-white block">📜 Draft Registered Estate Will</span>
+                <span class="text-[11px] text-slate-400">Neutralizes 18-24 month probate court delay</span>
+              </div>
+              <input type="checkbox" id="sim-toggle-will" class="w-4 h-4 rounded text-gold-primary focus:ring-0">
+            </label>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 glass-panel p-6 flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Compounding Trajectory</span>
+              <h3 class="text-base font-bold text-white mt-0.5">12-Month Net Worth Trajectory</h3>
+            </div>
+            <div class="flex items-center gap-4 text-xs font-mono">
+              <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 bg-slate-500 inline-block"></span> Baseline</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-1 bg-gold-primary inline-block"></span> Optimized</span>
+            </div>
+          </div>
+
+          <div class="w-full relative my-auto">
+            <canvas id="simulation-canvas" class="w-full h-52 block"></canvas>
+          </div>
+
+          <p class="text-xs text-slate-400 text-center mt-3">
+            Assumes 10% annualized compounding on active equity corpus + regular monthly cashflow accumulations.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================================================================== -->
+    <!-- VIEW 4B: BLACK SWAN CRISIS FIRE-DRILL & WEALTH LEAKAGE SCANNER (USP) -->
+    <!-- ==================================================================== -->
+    <div id="view-firedrill" class="hidden view-fade-in max-w-7xl mx-auto px-4 lg:px-8 py-6 space-y-8">
+      
+      <!-- Top Title Ribbon -->
+      <div class="glass-panel p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 border-l-4 border-l-amber-500">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 uppercase tracking-widest">Flagship Fiduciary USP</span>
+            <span class="text-xs text-slate-400">• Conflict-Free Stress Testing</span>
+          </div>
+          <h2 class="text-2xl font-bold font-serif text-white mt-1">Financial Fire-Drill & Wealth Leakage Audit</h2>
+          <p class="text-xs text-slate-300 mt-1 max-w-2xl">
+            Stress-testing your family balance sheet against severe macro crises, medical catastrophes, and breadwinner loss — while exposing unforced fee drags.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button onclick="window.WealthAICopilot.open('Explain my Crisis Fire-Drill results and how to insulate my family from the 4 catastrophic scenarios.')" class="btn-gold text-xs py-2 px-4 flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+            Ask Copilot Strategy &rarr;
+          </button>
+        </div>
+      </div>
+
+      <!-- SECTION 1: CRISIS RESILIENCE INDEX & SHIELD ACTIVATOR -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Resilience Meter Card -->
+        <div class="lg:col-span-5 glass-panel p-6 flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Black Swan Survival Index</span>
+            <h3 class="text-xl font-bold text-white mt-1">Crisis Resilience Score</h3>
+            <p class="text-xs text-slate-400 mt-0.5">Calculates survivability if multiple shocks strike simultaneously.</p>
+          </div>
+
+          <div class="my-6 text-center">
+            <div class="inline-flex flex-col items-center justify-center w-36 h-36 rounded-full border-4 border-amber-500/40 bg-amber-500/5 shadow-2xl relative">
+              <span id="firedrill-resilience-score" class="text-4xl font-extrabold font-mono text-amber-400">49%</span>
+              <span id="firedrill-resilience-grade" class="text-[10px] font-bold uppercase tracking-widest text-red-400 mt-1">Vulnerable</span>
+            </div>
+          </div>
+
+          <div class="space-y-2 border-t border-white/10 pt-4 text-xs">
+            <div class="flex items-center justify-between text-slate-300">
+              <span>Monthly Household Fixed Burn:</span>
+              <strong id="firedrill-monthly-burn" class="font-mono text-white">₹1.95 Lakhs</strong>
+            </div>
+            <div class="flex items-center justify-between text-slate-300">
+              <span>Current Liquid Buffer Runway:</span>
+              <strong id="firedrill-current-runway" class="font-mono text-gold-light">6.2 Months</strong>
+            </div>
+            <div class="flex items-center justify-between text-slate-300">
+              <span>Unhedged Life Value Deficit:</span>
+              <strong id="firedrill-hlv-shortfall" class="font-mono text-red-400">₹3.50 Cr</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fiduciary Shield Activator Sandbox -->
+        <div class="lg:col-span-7 glass-panel p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs font-bold uppercase tracking-wider text-gold-light">Interactive Stress Sandbox</span>
+              <span class="text-[11px] text-emerald-400 font-semibold">Live Simulation</span>
+            </div>
+            <h3 class="text-xl font-bold text-white">Test Defensive Wealth Shields</h3>
+            <p class="text-xs text-slate-300 mt-1">
+              Toggle certified fiduciary defenses to observe how your crisis score transforms from vulnerability to fortress protection in real time.
+            </p>
+          </div>
+
+          <div class="space-y-3 my-4">
+            <label class="flex items-start gap-3 p-3.5 rounded-xl bg-white/5 border border-white/10 hover:border-gold-primary/30 transition cursor-pointer">
+              <input type="checkbox" id="shield-boost-runway" class="mt-1 w-4 h-4 text-gold-primary rounded border-slate-700 bg-slate-900 focus:ring-gold-primary">
+              <div class="flex-1 text-xs">
+                <span class="font-bold text-white block">🛡️ Boost Liquid Buffer (+4 Months Burn via Auto-Sweep FD)</span>
+                <span class="text-slate-400 text-[11px]">Expands emergency runway from 6.2 months to 10.2 months, fully neutralizing 12-month recession risk.</span>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-3 p-3.5 rounded-xl bg-white/5 border border-white/10 hover:border-gold-primary/30 transition cursor-pointer">
+              <input type="checkbox" id="shield-add-term" class="mt-1 w-4 h-4 text-gold-primary rounded border-slate-700 bg-slate-900 focus:ring-gold-primary">
+              <div class="flex-1 text-xs">
+                <span class="font-bold text-white block">📜 Procure ₹3.5 Cr Pure Term Cover (MWPA Trust Endorsed)</span>
+                <span class="text-slate-400 text-[11px]">Eliminates family income replacement vulnerability, legally insulated from business creditors.</span>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-3 p-3.5 rounded-xl bg-white/5 border border-white/10 hover:border-gold-primary/30 transition cursor-pointer">
+              <input type="checkbox" id="shield-add-supertopup" class="mt-1 w-4 h-4 text-gold-primary rounded border-slate-700 bg-slate-900 focus:ring-gold-primary">
+              <div class="flex-1 text-xs">
+                <span class="font-bold text-white block">🏥 Add ₹50 Lakh Super Top-Up Health Policy (₹10L Deductible)</span>
+                <span class="text-slate-400 text-[11px]">Insulates against critical illness catastrophes for only ₹7,500/year, preserving liquid capital.</span>
+              </div>
+            </label>
+          </div>
+
+          <div class="p-3 rounded-xl bg-gold-primary/10 border border-gold-primary/20 flex items-center justify-between text-xs">
+            <span class="text-gold-light font-medium">Projected Resilience with Selected Shields:</span>
+            <span id="firedrill-simulated-resilience" class="font-mono font-bold text-emerald-400 text-sm">49% &rarr; 94% (FORTRESS)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 BLACK SWAN CRISIS SCENARIO CARDS -->
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300">The 4 Black Swan Stress Scenarios</h3>
+          <span class="text-xs text-slate-400">Simulating acute economic and life shocks</span>
+        </div>
+        <div id="firedrill-scenarios-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+
+      <!-- SECTION 2: HIDDEN WEALTH LEAKAGE SCANNER -->
+      <div class="border-t border-white/10 pt-8 space-y-6">
+        
+        <!-- Leakage Banner -->
+        <div class="p-6 rounded-2xl bg-gradient-to-r from-red-500/10 via-amber-500/10 to-transparent border border-red-500/30">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <span class="text-[11px] font-bold text-red-400 uppercase tracking-widest">Compounding Friction Audit</span>
+              <h3 class="text-2xl font-bold font-serif text-white mt-1">Hidden Wealth Leakage Scanner</h3>
+              <p class="text-xs text-slate-300 mt-1 max-w-2xl">
+                Every rupee lost to unnecessary distributor commissions, overlapping fees, lazy cash, and unclaimed tax exemptions is a rupee robbed from your future net worth.
+              </p>
+            </div>
+
+            <div class="flex items-center gap-6 text-right">
+              <div>
+                <span class="text-[10px] text-slate-400 block uppercase">Annual Unforced Leakage</span>
+                <span id="leakage-total-annual" class="text-2xl sm:text-3xl font-mono font-bold text-red-400">₹3.62 Lakhs</span>
+              </div>
+              <div class="border-l border-white/10 pl-6">
+                <span class="text-[10px] text-slate-400 block uppercase">15-Year Compounded Drain</span>
+                <span id="leakage-total-15y" class="text-2xl sm:text-3xl font-mono font-bold text-gold-light">₹1.03 Cr</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Leakage Breakdown Cards -->
+        <div id="leakage-items-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Dynamically populated -->
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- ==================================================================== -->
+    <!-- VIEW 5: DATA INPUTS & ASSESSMENT FORM -->
+    <!-- ==================================================================== -->
+    <div id="view-assessment" class="hidden view-fade-in max-w-7xl mx-auto px-4 lg:px-8 py-6">
+      <div class="glass-panel p-6 mb-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs font-bold text-gold-light tracking-widest uppercase">Assessment Inputs</span>
+            <h2 class="text-xl font-bold text-white mt-1">Client Financial Profiler</h2>
+            <p class="text-xs text-slate-300">All numbers update the 360 diagnostic score in real time.</p>
+          </div>
+          <button onclick="window.AppRouter.navigate('dashboard')" class="btn-gold text-xs py-2 px-4">
+            Compute & View Dashboard &rarr;
+          </button>
+        </div>
+      </div>
+
+      <form id="assessment-form" onsubmit="event.preventDefault()" class="space-y-6">
+        
+        <!-- Group 1: Profile & Cashflow -->
+        <div class="glass-panel p-6">
+          <h3 class="text-sm font-bold text-gold-light uppercase tracking-wider mb-4">1. Profile & Monthly Cashflows</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label class="text-xs text-slate-300 block mb-1.5">Client / Household Name</label>
+              <input type="text" id="input-client-name" class="input-field" placeholder="e.g. John & Jane Doe">
+            </div>
+            <div>
+              <label class="text-xs text-slate-300 block mb-1.5">Primary Earner Age</label>
+              <input type="number" id="input-client-age" class="input-field" placeholder="35">
+            </div>
+            <div>
+              <label class="text-xs text-slate-300 block mb-1.5">Household Earning Structure</label>
+              <select id="input-household-type" class="input-field">
+                <option value="dual_income">Dual Income Household</option>
+                <option value="single_income">Single Income Breadwinner</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-xs text-slate-300 block mb-1.5">Monthly Net Income</label>
+              <input type="number" id="input-income" class="input-field" placeholder="e.g. 150000">
+            </div>
+            <div>
+              <label class="text-xs text-slate-300 block mb-1.5">Monthly Living Expenses</label>
+              <input type="number" id="input-expenses" class="input-field" placeholder="e.g. 50000">
+            </div>
+            <div>
+              <label class="text-xs text-slate-300 block mb-1.5">Monthly Total EMIs</label>
+              <input type="number" id="input-emi" class="input-field" placeholder="e.g. 15000">
+            </div>
+          </div>
+        </div>
+
+        <!-- Group 2: Reserves & Investments -->
+        <div class="glass-panel p-6">
+          <h3 class="text-sm font-bold text-gold-light uppercase tracking-wider mb-4">2. Liquid Reserves & Investments</h3>
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div>
+              <label class="text-xs text-slate-300 block mb-1.5">Liquid Emergency Fund</label>
+              <input type="number" id="input-savings" class="input-field" placeholder="e.g. 400000">
+            </div>
+            <div>
+              <label class="text-xs text-slate-300 block mb-1.5">Equity Mutual Funds & Stocks</label>
+              <input type="number" id="input-equity" class="input-field" placeholder="e.g. 1000000">
+            </div>
+            <div>
+              <label class="text-xs text-slate-300 block mb-1.5">Fixed Income / Debt / EPF</label>
+              <input type="number" id="input-debt-inv" class="input-field" placeholder="e.g. 300000">
+            </div>
+            <div>
+              <label class="text-xs text-slate-300 block mb-1.5">Gold & Real Estate (Liquidatable)</label>
+              <input type="number" id="input-gold-re" class="input-field" placeholder="e.g. 200000">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4 pt-4 border-t border-white/10">
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="text-xs text-slate-300">Mutual Fund Scheme Count</label>
+                <span id="mf-count-display" class="font-mono text-gold-light text-xs font-bold">4</span>
+              </div>
+              <input type="range" id="input-mf-count" min="1" max="25" step="1" value="4">
+            </div>
+            <div class="flex items-center pt-4">
+              <label class="flex items-center gap-2.5 text-xs text-slate-200 cursor-pointer">
+                <input type="checkbox" id="input-overlap-check" class="w-4 h-4 rounded text-gold-primary">
+                <span>Hold multiple bluechip / large cap funds (Overlap Risk)</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Group 3: Risk, Protection & Health -->
+        <div class="glass-panel p-6">
+          <h3 class="text-sm font-bold text-gold-light uppercase tracking-wider mb-4">3. Risk Protection & Insurance</h3>
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div>
+              <label class="text-xs text-slate-300 block mb-1.5">Pure Term Life Cover (Personal)</label>
+              <input type="number" id="input-term-cover" class="input-field" placeholder="e.g. 0">
+            </div>
+            <div>
+              <label class="text-xs text-slate-300 block mb-1.5">Employer Group Term Cover</label>
+              <input type="number" id="input-employer-insurance" class="input-field" placeholder="e.g. 3000000">
+            </div>
+            <div>
+              <label class="text-xs text-slate-300 block mb-1.5">Health Base Policy</label>
+              <input type="number" id="input-health-base" class="input-field" placeholder="e.g. 500000">
+            </div>
+            <div>
+              <label class="text-xs text-slate-300 block mb-1.5">Health Super Top-Up</label>
+              <input type="number" id="input-health-topup" class="input-field" placeholder="e.g. 0">
+            </div>
+          </div>
+        </div>
+
+        <!-- Group 4: Tax Optimization & Estate Planning -->
+        <div class="glass-panel p-6">
+          <h3 class="text-sm font-bold text-gold-light uppercase tracking-wider mb-4">4. Tax & Estate Planning</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label class="text-xs text-slate-300 block mb-1.5">Active Tax Regime</label>
+              <select id="input-tax-regime" class="input-field">
+                <option value="new" selected>New Tax Regime (Default)</option>
+                <option value="old">Old Tax Regime (80C, 80D)</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-xs text-slate-300 block mb-1.5">Unrealized Equity LTCG Gains</label>
+              <input type="number" id="input-unrealized-ltcg" class="input-field" placeholder="e.g. 50000">
+            </div>
+            <div>
+              <label class="text-xs text-slate-300 block mb-1.5">Nominee Update Status</label>
+              <select id="input-nominee-status" class="input-field">
+                <option value="complete" selected>Complete Across All Accounts</option>
+                <option value="partial">Partial</option>
+                <option value="outdated">Outdated / Incomplete</option>
+                <option value="none">Zero Nominees Designated</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4 pt-4 border-t border-white/10">
+            <label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
+              <input type="checkbox" id="input-nps-check" class="w-4 h-4 rounded text-gold-primary">
+              <span>Section 80CCD NPS Active</span>
+            </label>
+            <label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
+              <input type="checkbox" id="input-has-will" class="w-4 h-4 rounded text-gold-primary">
+              <span>Estate Will Prepared</span>
+            </label>
+            <label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
+              <input type="checkbox" id="input-will-registered" class="w-4 h-4 rounded text-gold-primary">
+              <span>Will Legally Registered</span>
+            </label>
+          </div>
+        </div>
+
+      </form>
+    </div>
+
+    <!-- ==================================================================== -->
+    <!-- VIEW 6: PRICING & SUBSCRIPTION MANAGEMENT PAGE -->
+    <!-- ==================================================================== -->
+    <div id="view-pricing" class="hidden view-fade-in max-w-6xl mx-auto px-4 lg:px-8 py-10">
+      <div class="text-center max-w-2xl mx-auto mb-10">
+        <span class="text-xs font-bold text-gold-light tracking-widest uppercase">Subscription Management</span>
+        <h2 class="text-3xl font-serif font-bold text-white mt-1">Choose Your Advisory Membership</h2>
+        <p class="text-xs text-slate-300 mt-2">Active features are provisioned dynamically based on your subscription tier.</p>
+      </div>
+
+      <!-- Pricing Cards Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
+        <!-- Explorer (Free) -->
+        <div class="pricing-card flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold uppercase text-slate-400 tracking-wider">Explorer</span>
+            <h3 class="text-2xl font-bold text-white mt-1">Free Tier</h3>
+            <p class="text-xs text-slate-400 mt-1">Basic financial health scan for curious individuals.</p>
+            <div class="my-6">
+              <span class="text-4xl font-mono font-bold text-white">₹0</span>
+              <span class="text-xs text-slate-400">/ forever</span>
+            </div>
+            <ul class="text-xs text-slate-300 space-y-3 pb-6 border-t border-white/10 pt-4">
+              <li class="flex items-center gap-2">✓ Basic 360° Financial Health Score</li>
+              <li class="flex items-center gap-2">✓ Emergency Runway & DTI Ratio Check</li>
+              <li class="flex items-center gap-2">✓ Community Peer Benchmark averages</li>
+              <li class="flex items-center gap-2 text-slate-500">✗ Detailed 5-Stock Overlap Breakdown</li>
+              <li class="flex items-center gap-2 text-slate-500">✗ Dual-Regime Tax Alpha Calculator</li>
+              <li class="flex items-center gap-2 text-slate-500">✗ Executive 9-Section PDF Export</li>
+            </ul>
+          </div>
+          <button onclick="window.AppRouter.selectPlan('free')" class="btn-outline w-full justify-center text-xs py-3 mt-4">
+            Select Free Explorer
+          </button>
+        </div>
+
+        <!-- Pro Wealth -->
+        <div class="pricing-card featured flex flex-col justify-between">
+          <div class="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-gold-primary text-black font-bold text-[10px] uppercase tracking-wider shadow-lg">
+            ⭐ Recommended For Wealth Builders
+          </div>
+          <div>
+            <span class="text-xs font-bold uppercase text-gold-light tracking-wider">Pro Wealth Plan</span>
+            <h3 class="text-2xl font-bold text-white mt-1">Full Diagnostic Suite</h3>
+            <p class="text-xs text-slate-300 mt-1">For working professionals seeking actionable wealth alpha.</p>
+            <div class="my-6">
+              <span class="text-4xl font-mono font-bold text-gold-light">₹799</span>
+              <span class="text-xs text-slate-300">/ month</span>
+              <span class="block text-[11px] text-emerald-400 mt-0.5">Billed annually (Save ₹2,400)</span>
+            </div>
+            <ul class="text-xs text-slate-200 space-y-3 pb-6 border-t border-white/10 pt-4 font-medium">
+              <li class="flex items-center gap-2 text-white">✓ <strong>Complete 6-Pillar Deep Breakdown</strong></li>
+              <li class="flex items-center gap-2 text-white">✓ <strong>5-Stock Mega-Cap Overlap Detection</strong></li>
+              <li class="flex items-center gap-2 text-white">✓ <strong>Dual-Regime Tax Reclaim Engine</strong></li>
+              <li class="flex items-center gap-2 text-white">✓ <strong>What-If Net Worth Simulation Sandbox</strong></li>
+              <li class="flex items-center gap-2 text-white">✓ <strong>Executive 9-Section Printable PDF Dossier</strong></li>
+              <li class="flex items-center gap-2 text-white">✓ Unlimited Re-Assessments & Progress Tracking</li>
+            </ul>
+          </div>
+          <button onclick="window.AppRouter.selectPlan('pro')" class="btn-gold w-full justify-center text-xs py-3 mt-4">
+            Activate Pro Plan &rarr;
+          </button>
+        </div>
+
+        <!-- Private Client -->
+        <div class="pricing-card flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold uppercase text-amber-300 tracking-wider">Private Client</span>
+            <h3 class="text-2xl font-bold text-white mt-1">Family Office Suite</h3>
+            <p class="text-xs text-slate-400 mt-1">For affluent families and business leaders.</p>
+            <div class="my-6">
+              <span class="text-4xl font-mono font-bold text-white">₹2,499</span>
+              <span class="text-xs text-slate-400">/ month</span>
+              <span class="block text-[11px] text-slate-400 mt-0.5">Annual concierge membership</span>
+            </div>
+            <ul class="text-xs text-slate-300 space-y-3 pb-6 border-t border-white/10 pt-4">
+              <li class="flex items-center gap-2">✓ <strong>Everything in Pro Wealth Plan</strong></li>
+              <li class="flex items-center gap-2">✓ <strong>Direct RBI Account Aggregator Live Sync</strong></li>
+              <li class="flex items-center gap-2">✓ <strong>Estate Will & Succession Legal Audit</strong></li>
+              <li class="flex items-center gap-2">✓ Annual 1-on-1 Review with Senior Wealth Advisory Specialist</li>
+              <li class="flex items-center gap-2">✓ Multi-Entity & Family Trust Structuring Advice</li>
+            </ul>
+          </div>
+          <button onclick="window.AppRouter.selectPlan('private_client')" class="btn-outline w-full justify-center text-xs py-3 mt-4 hover:border-gold-primary">
+            Subscribe to Private Client
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ==================================================================== -->
+  <!-- MODALS -->
+  <!-- ==================================================================== -->
+
+  <!-- AUTHENTICATION & LOGIN / SIGNUP MODAL -->
+  <div id="auth-modal" class="modal-backdrop no-print">
+    <div class="modal-container p-6 sm:p-8">
+      <div class="flex items-center justify-between pb-4 border-b border-white/10">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">🔐</span>
+          <h3 class="text-lg font-bold text-white">Client Portal & Authentication</h3>
+        </div>
+        <button onclick="window.AppRouter.closeAuthModal()" class="text-slate-400 hover:text-white text-lg">&times;</button>
+      </div>
+
+      <!-- Auth Tabs: Sign In vs Sign Up -->
+      <div class="flex rounded-xl bg-white/5 p-1 my-5 text-xs font-semibold">
+        <button id="auth-tab-signin" onclick="window.AppRouter.setAuthTab('signin')" class="flex-1 py-2 rounded-lg bg-gold-primary text-black font-bold transition">Sign In</button>
+        <button id="auth-tab-signup" onclick="window.AppRouter.setAuthTab('signup')" class="flex-1 py-2 rounded-lg text-slate-300 hover:text-white transition">Create Account</button>
+      </div>
+
+      <!-- Live Error / Feedback Container -->
+      <div id="auth-error-msg" class="hidden p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs mb-4"></div>
+
+      <!-- Production Auth Form -->
+      <form id="auth-form" onsubmit="window.AppRouter.handleAuthSubmit(event)" class="space-y-4">
+        <div id="auth-name-field" class="hidden">
+          <label class="text-xs text-slate-300 block mb-1 font-semibold">Full Legal Name</label>
+          <input type="text" id="auth-name" class="input-field" placeholder="e.g. Anand Mahindra">
+        </div>
+
+        <div>
+          <label class="text-xs text-slate-300 block mb-1 font-semibold">Email Address</label>
+          <input type="email" id="auth-email" class="input-field" required placeholder="name@domain.com">
+        </div>
+
+        <div>
+          <label class="text-xs text-slate-300 block mb-1 font-semibold">Password</label>
+          <input type="password" id="auth-password" class="input-field" required placeholder="Minimum 6 characters">
+        </div>
+
+        <button type="submit" id="btn-auth-submit" class="btn-gold w-full justify-center text-xs py-3 mt-2 shadow-lg shadow-gold-primary/20">
+          Sign In to WealthCheck 360
+        </button>
+      </form>
+
+      <div class="mt-5 pt-4 border-t border-white/10 flex items-center justify-between text-xs text-slate-400">
+        <span>Protected with 256-bit AES encryption</span>
+        <button onclick="window.AppRouter.handleSignOut()" class="text-red-400 hover:underline">Sign Out Current Session</button>
+      </div>
+    </div>
+  </div>
+    </div>
+  </div>
+
+  <!-- FEATURE UPGRADE MODAL (Gated Subscription Paywall) -->
+  <div id="upgrade-modal" class="modal-backdrop no-print">
+    <div class="modal-container p-6 sm:p-8 text-center max-w-lg">
+      <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-amber-400 to-gold-primary p-0.5 mx-auto mb-4 shadow-xl shadow-gold-primary/30 flex items-center justify-center">
+        <div class="w-full h-full bg-[#0E1424] rounded-[14px] flex items-center justify-center text-2xl">
+          🔒
+        </div>
+      </div>
+
+      <span class="px-3 py-1 rounded-full text-[10px] font-bold bg-gold-primary/20 text-gold-light border border-gold-primary/40 uppercase tracking-widest">Subscriber Exclusive Feature</span>
+      <h3 id="upgrade-modal-title" class="text-xl font-bold text-white mt-2">Unlock Full Diagnostic Wealth Alpha</h3>
+      <p id="upgrade-modal-desc" class="text-xs text-slate-300 mt-2 max-w-sm mx-auto leading-relaxed">
+        This premium diagnostic module is reserved for Pro and Private Client members. Upgrade today to unlock detailed stock overlap analytics, tax harvesting calculators, and full PDF reporting.
+      </p>
+
+      <div class="my-6 p-4 rounded-xl bg-white/5 border border-white/10 text-left text-xs space-y-2 max-w-sm mx-auto">
+        <div class="flex items-center gap-2 text-white">
+          <span class="text-gold-light">✓</span> 5-Stock Mega-Cap Overlap Detection Engine
+        </div>
+        <div class="flex items-center gap-2 text-white">
+          <span class="text-gold-light">✓</span> Dual-Regime Tax Alpha & Section 112A LTCG Harvesting
+        </div>
+        <div class="flex items-center gap-2 text-white">
+          <span class="text-gold-light">✓</span> Executive 9-Section Printable PDF Diagnostic Dossier
+        </div>
+      </div>
+
+      <div class="flex items-center justify-center gap-3">
+        <button onclick="document.getElementById('upgrade-modal').classList.remove('active')" class="btn-outline text-xs py-2 px-4">Maybe Later</button>
+        <button onclick="window.AppRouter.selectPlan('pro')" class="btn-gold text-xs py-2.5 px-6">
+          Upgrade to Pro (₹799/mo) &rarr;
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FIREBASE CONFIGURATION MODAL -->
+  <div id="firebase-config-modal" class="modal-backdrop no-print">
+    <div class="modal-container p-6 max-w-lg">
+      <div class="flex items-center justify-between pb-4 border-b border-white/10">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">🔥</span>
+          <h3 class="text-lg font-bold text-white">Firebase Cloud Firestore Settings</h3>
+        </div>
+        <button id="btn-close-firebase-modal" class="text-slate-400 hover:text-white text-lg">&times;</button>
+      </div>
+
+      <div class="space-y-4 my-6">
+        <div>
+          <label class="text-xs text-slate-300 block mb-1 font-semibold">Firebase API Key (apiKey)</label>
+          <input type="password" id="cfg-firebase-key" class="input-field font-mono text-xs" placeholder="AIzaSy...">
+          <span class="text-[11px] text-slate-400 mt-1 block">From Firebase Console &rarr; Project Settings &rarr; General &rarr; Your apps</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs text-slate-300 block mb-1 font-semibold">Project ID (projectId)</label>
+            <input type="text" id="cfg-firebase-project" class="input-field font-mono text-xs" placeholder="wealthcheck-360">
+          </div>
+          <div>
+            <label class="text-xs text-slate-300 block mb-1 font-semibold">Auth Domain (authDomain)</label>
+            <input type="text" id="cfg-firebase-domain" class="input-field font-mono text-xs" placeholder="wealthcheck-360.firebaseapp.com">
+          </div>
+        </div>
+
+        <div>
+          <label class="text-xs text-slate-300 block mb-1 font-semibold">Or Paste Raw firebaseConfig Snippet (JSON / JS)</label>
+          <textarea id="cfg-firebase-raw" class="input-field font-mono text-xs h-20" placeholder='const firebaseConfig = { apiKey: "AIza...", projectId: "..." };'></textarea>
+          <span class="text-[11px] text-slate-400 mt-1 block">Quick import: paste your config snippet here to auto-fill.</span>
+        </div>
+
+        <div id="cfg-firebase-status-msg" class="hidden p-3 rounded-xl text-xs"></div>
+
+        <div class="p-4 rounded-xl bg-white/5 border border-white/10 text-xs text-slate-300 leading-relaxed space-y-1.5">
+          <p>🔥 <strong>Google Cloud Firestore & Auth:</strong> Zero credit card required on the Firebase Spark (100% Free Forever) tier. Supports 50,000 monthly active users and 50k reads/20k writes daily.</p>
+          <p class="text-[11px] text-slate-400">Offline multi-tab synchronization is enabled automatically via IndexedDB.</p>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between pt-4 border-t border-white/10">
+        <button id="btn-disconnect-firebase" class="text-xs text-rose-400 hover:text-rose-300 hover:underline">Disconnect (Offline Mode)</button>
+        <div class="flex items-center gap-2">
+          <button onclick="document.getElementById('firebase-config-modal').classList.remove('active')" class="btn-outline text-xs">Cancel</button>
+          <button id="btn-save-firebase-config" class="btn-gold text-xs py-2 px-4">Save & Connect</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING AI COPILOT LAUNCHER BUTTON -->
+  <button id="btn-open-ai-copilot" class="floating-ai-btn no-print" title="Consult WealthCheck Copilot">
+    <span class="pulse-indicator"></span>
+    <svg class="w-4 h-4 text-slate-900" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+    <span>AI Copilot</span>
+  </button>
+
+  <!-- AI COPILOT BACKDROP -->
+  <div id="ai-copilot-backdrop" class="ai-copilot-backdrop no-print"></div>
+
+  <!-- AI COPILOT SLIDE-OVER DRAWER -->
+  <div id="ai-copilot-drawer" class="ai-copilot-drawer no-print" role="dialog" aria-modal="true">
+    
+    <!-- Drawer Header -->
+    <div class="p-4 border-b border-white/10 flex items-center justify-between bg-black/30">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gold-primary/20 border border-gold-primary/40 flex items-center justify-center text-gold-light shadow-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h3 class="text-sm font-bold text-white tracking-wide">WealthCheck Copilot</h3>
+            <span class="text-[9px] px-1.5 py-0.5 rounded-full bg-gold-primary/20 text-gold-light font-bold border border-gold-primary/30 uppercase">CFP Fiduciary</span>
+          </div>
+          <p class="text-[11px] text-slate-400">Context-Aware AI Private Wealth Advisor</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <!-- Settings Button (Gemini Key) -->
+        <button id="btn-copilot-settings" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition" title="Copilot Settings & API Keys">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+        </button>
+
+        <!-- Clear Chat History -->
+        <button id="btn-clear-copilot-chat" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition" title="Clear Chat History">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+        </button>
+
+        <!-- Close Drawer -->
+        <button id="btn-close-ai-drawer" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition" title="Close Drawer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Active Client Live Financial Context Bar -->
+    <div id="copilot-context-ribbon" class="px-4 py-2 bg-black/40 border-b border-white/5">
+      <!-- Dynamically injected -->
+    </div>
+
+    <!-- Messages Container -->
+    <div id="copilot-messages-container" class="flex-1 overflow-y-auto p-4 space-y-3">
+      <!-- Dynamically populated -->
+    </div>
+
+    <!-- Live Typing Indicator -->
+    <div id="copilot-typing-indicator" class="hidden px-4 py-2 flex items-center gap-2 text-xs text-gold-light bg-black/20 border-t border-white/5">
+      <span class="text-[11px] font-medium">Copilot is synthesizing analysis</span>
+      <span class="inline-flex items-center gap-1">
+        <span class="typing-dot"></span>
+        <span class="typing-dot"></span>
+        <span class="typing-dot"></span>
+      </span>
+    </div>
+
+    <!-- Quick Action Smart Prompt Pills Container -->
+    <div class="px-4 py-2 bg-black/30 border-t border-white/10 overflow-x-auto flex items-center gap-2">
+      <span class="text-[10px] text-slate-400 uppercase tracking-wider font-bold shrink-0">Prompts:</span>
+      <button class="copilot-chip" data-prompt="Analyze my Financial Fire-Drill results and tell me how to increase my crisis resilience score to Fortress grade.">🛡️ Crisis Fire-Drill & Shocks</button>
+      <button class="copilot-chip" data-prompt="How do I eliminate the ₹3.6 Lakhs annual hidden wealth leakage in my portfolio?">💸 Fix Hidden Wealth Leakage</button>
+      <button class="copilot-chip" data-prompt="How do I fix the 62% stock overlap across my mutual funds?">⚡ Fix 62% Overlap</button>
+      <button class="copilot-chip" data-prompt="Why is MWPA critical for my ₹3.5 Cr term insurance?">🛡️ Term Life & MWPA</button>
+      <button class="copilot-chip" data-prompt="Can I retire early at age 48?">🏖️ Retire at 48 (FIRE)</button>
+      <button class="copilot-chip" data-prompt="How much tax will I save switching to the New Tax Regime and doing Section 112A LTCG harvesting?">💰 Tax Alpha Breakdown</button>
+      <button class="copilot-chip" data-prompt="Can we afford buying a ₹1.5 Cr home without wrecking our runway?">🏠 Afford ₹1.5 Cr Home?</button>
+      <button class="copilot-chip" data-prompt="Why is a nominee not the owner and how does a will avoid 24-month probate delays?">📜 Will vs Nominee Probate</button>
+      <button class="copilot-chip" data-prompt="How should I set up my health insurance with Super Top-Up deductible?">🏥 Super Top-Up Setup</button>
+    </div>
+
+    <!-- Bottom Input Area & Quota Status -->
+    <div class="p-3 bg-black/50 border-t border-white/10">
+      <div class="flex items-center justify-between mb-2 px-1 text-[11px]">
+        <div id="copilot-quota-badge">
+          <!-- Dynamically populated -->
+        </div>
+        <span class="text-slate-400 text-[10px]">CFP certified advice • Zero commission bias</span>
+      </div>
+
+      <form id="copilot-input-form" class="flex items-center gap-2">
+        <div class="relative flex-1">
+          <input 
+            type="text" 
+            id="copilot-query-input" 
+            class="input-field w-full text-xs py-2.5 pl-3 pr-9 rounded-xl bg-white/5 border border-white/15 focus:border-gold-primary text-white placeholder-slate-400"
+            placeholder="Ask anything about your wealth, taxes, overlap..." 
+            autocomplete="off"
+          />
+          <button 
+            type="button" 
+            id="btn-copilot-mic" 
+            class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-gold-light transition"
+            title="Speech-to-Text Input"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path></svg>
+          </button>
+        </div>
+
+        <button type="submit" class="btn-gold py-2.5 px-3.5 rounded-xl text-xs flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- COPILOT SETTINGS MODAL -->
+  <div id="copilot-settings-modal" class="modal-backdrop no-print">
+    <div class="modal-container p-6 space-y-4 max-w-md">
+      <div class="flex items-center justify-between pb-3 border-b border-white/10">
+        <div class="flex items-center gap-2">
+          <span class="text-gold-light text-base">⚙️</span>
+          <h3 class="text-base font-bold text-white">Copilot Intelligence Settings</h3>
+        </div>
+        <button onclick="document.getElementById('copilot-settings-modal').classList.remove('active')" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <p class="text-slate-300 leading-relaxed">
+          WealthCheck Copilot operates with a <strong>Built-In CFP Expert Engine</strong> that works 100% offline with zero latency.
+        </p>
+        <p class="text-slate-300 leading-relaxed">
+          Optionally, connect your own <strong>Google Gemini API Key</strong> to activate live multi-turn generative responses powered by Gemini 1.5 Flash.
+        </p>
+
+        <div>
+          <label class="block text-slate-300 font-semibold mb-1">Gemini API Key (Optional)</label>
+          <input type="password" id="input-gemini-key" class="input-field text-xs font-mono w-full" placeholder="AIzaSy...">
+          <span class="text-[11px] text-slate-400 mt-1 block">Keys persist solely in your browser's LocalStorage.</span>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-3 border-t border-white/10">
+        <button onclick="document.getElementById('copilot-settings-modal').classList.remove('active')" class="btn-outline text-xs">Close</button>
+        <button id="btn-save-gemini-key" class="btn-gold text-xs py-2 px-4">Save Configuration</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING TOAST NOTIFICATION -->
+  <div id="app-toast" class="fixed bottom-6 right-6 z-50 px-4 py-3 rounded-xl text-xs font-semibold shadow-2xl transition-all duration-300 transform translate-y-12 opacity-0 pointer-events-none">
+    Notification
+  </div>
+
+  <!-- FIREBASE WEB COMPAT SDKS (CDN) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+
+  <!-- APPLICATION SCRIPTS -->
+  <script src="js/firebase-config.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/firebase-client.js"></script>
+  <script src="js/ai-copilot.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

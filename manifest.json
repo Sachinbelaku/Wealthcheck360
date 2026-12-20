@@ -1,0 +1,65 @@
+{
+  "name": "WealthCheck 360 - Personal Financial Health Diagnostics",
+  "short_name": "WealthCheck 360",
+  "description": "Executive 360° Financial Diagnostics, Pillar Health Scoring & Multi-Class Wealth Management Advisory",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#090D16",
+  "theme_color": "#D4AF37",
+  "orientation": "any",
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "icons/Icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/Icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/Icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/Icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "categories": [
+    "finance",
+    "business",
+    "productivity"
+  ],
+  "shortcuts": [
+    {
+      "name": "New Assessment",
+      "short_name": "Assess",
+      "description": "Run diagnostic financial health check",
+      "url": "./index.html#assess",
+      "icons": [{ "src": "icons/Icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "View 360 Report",
+      "short_name": "Report",
+      "description": "Generate Executive Diagnostic Report",
+      "url": "./index.html#report",
+      "icons": [{ "src": "icons/Icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "What-If Simulator",
+      "short_name": "Simulator",
+      "description": "Model net worth and score boosts",
+      "url": "./index.html#simulator",
+      "icons": [{ "src": "icons/Icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}
