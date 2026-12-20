@@ -421,9 +421,9 @@ const FirebaseSync = {
       if (u.tier === 'private_client') {
         tierBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/20 text-amber-300 border border-amber-400/40">👑 PRIVATE CLIENT</span>';
       } else if (u.tier === 'pro') {
-        tierBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-gold-primary/20 text-gold-light border border-gold-primary/40">⭐ PRO ACTIVE</span>';
+        tierBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-gold-primary/20 text-gold-light border border-gold-primary/40">⭐ PRO REPORT</span>';
       } else {
-        tierBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-500/20 text-slate-300 border border-slate-500/40">FREE TIER</span>';
+        tierBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-500/20 text-slate-300 border border-slate-500/40">FREE PREVIEW</span>';
       }
 
       authContainer.innerHTML = `
@@ -454,25 +454,26 @@ const FirebaseSync = {
     }
   },
 
-  // Load Latest Assessment from Firestore
+  // Load Latest Assessment from Firestore (no composite index required)
   async loadCloudAssessment() {
-    if (!this.config.isConfigured || !this.db || !this.currentUser?.id) return null;
+    if (!this.config.isConfigured || !this.db || !this.auth?.currentUser) return null;
 
     try {
+      const uid = this.auth.currentUser.uid;
       const snapshot = await this.db.collection('assessments')
-        .where('userId', '==', this.currentUser.id)
-        .orderBy('timestamp', 'desc')
-        .limit(1)
+        .where('userId', '==', uid)
+        .limit(25)
         .get();
 
       if (!snapshot.empty) {
-        const doc = snapshot.docs[0];
-        const data = doc.data();
-        if (data.rawPayload?.client && typeof window.onCloudAssessmentLoaded === 'function') {
-          console.log('[Firebase] Loaded cloud assessment from Firestore:', doc.id);
-          window.onCloudAssessmentLoaded(data.rawPayload.client);
+        const docs = snapshot.docs.map(d => ({ id: d.id, data: d.data() }));
+        docs.sort((a, b) => String(b.data.timestamp || '').localeCompare(String(a.data.timestamp || '')));
+        const latest = docs[0];
+        if (latest.data.rawPayload?.client && typeof window.onCloudAssessmentLoaded === 'function') {
+          console.log('[Firebase] Loaded cloud assessment from Firestore:', latest.id);
+          window.onCloudAssessmentLoaded(latest.data.rawPayload.client);
         }
-        return data;
+        return latest.data;
       }
     } catch (e) {
       console.warn('[Firebase] Could not load cloud assessment from Firestore:', e);
@@ -501,12 +502,13 @@ const FirebaseSync = {
       console.warn('LocalStorage save failed:', e);
     }
 
-    // 2. Sync to Firebase Cloud Firestore if configured
-    if (this.config.isConfigured && this.db) {
+    // 2. Sync to Firebase Cloud Firestore only when user is authenticated
+    const authedUid = this.auth?.currentUser?.uid;
+    if (this.config.isConfigured && this.db && authedUid) {
       try {
         console.log('[Firebase] Syncing assessment to Cloud Firestore...');
         const assessmentRecord = {
-          userId: this.currentUser?.id || 'anonymous',
+          userId: authedUid,
           clientName: clientData.clientName || 'Client',
           clientAge: clientData.clientAge || 0,
           householdType: clientData.householdType || 'Double Income With Kids',
@@ -539,7 +541,7 @@ const FirebaseSync = {
 
         const reportRecord = {
           assessmentId: assessmentRef.id,
-          userId: this.currentUser?.id || 'anonymous',
+          userId: authedUid,
           overallScore: analysisResult.finalScore || 0,
           grade: analysisResult.grade || 'C',
           gradeLabel: analysisResult.gradeLabel || 'Moderate Health',

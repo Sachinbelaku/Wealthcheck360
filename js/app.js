@@ -152,7 +152,7 @@
         signInBtn?.classList.remove('bg-gold-primary', 'text-black');
         signInBtn?.classList.add('text-slate-300');
         nameField?.classList.remove('hidden');
-        if (submitBtn) submitBtn.textContent = 'Create Pro Account & Start';
+        if (submitBtn) submitBtn.textContent = 'Create Account & Start';
       }
     },
 
@@ -210,7 +210,7 @@
 
     startFreeCockpit() {
       FirebaseSync.setSubscription('free');
-      showToast('Free Explorer Plan Active. Complete your assessment to generate your 360 score.');
+      showToast('Free Diagnostic Preview active. Enter your numbers to generate your 360° score.');
       this.navigate('assessment');
     },
 
@@ -219,25 +219,38 @@
       document.getElementById('upgrade-modal')?.classList.remove('active');
       
       const tierNames = {
-        free: 'Explorer (Free)',
-        pro: 'Pro Wealth Plan',
-        private_client: 'Private Client Membership'
+        free: 'Free Diagnostic Preview',
+        pro: 'Pro Wealth Report (One-Time)',
+        private_client: 'Private Client Dossier (One-Time)'
       };
 
-      showToast(`Subscription activated: ${tierNames[tier] || tier}!`);
+      showToast(`Report package unlocked: ${tierNames[tier] || tier}!`);
+      if (state.analysis) {
+        renderExecutiveReport(state.analysis);
+      }
       updateFeatureGatingUI();
 
-      // Route user to dashboard to immediately experience their plan
+      // Route user to dashboard to immediately experience their unlocked report
       this.navigate('dashboard');
     },
 
-    triggerUpgradeGate(featureTitle, featureDesc) {
+    triggerUpgradeGate(featureTitle, featureDesc, targetTier = 'pro') {
       const modal = document.getElementById('upgrade-modal');
       const titleEl = document.getElementById('upgrade-modal-title');
       const descEl = document.getElementById('upgrade-modal-desc');
+      const ctaBtn = document.getElementById('btn-upgrade-modal-cta');
 
       if (titleEl && featureTitle) titleEl.textContent = featureTitle;
       if (descEl && featureDesc) descEl.textContent = featureDesc;
+      if (ctaBtn) {
+        if (targetTier === 'private_client') {
+          ctaBtn.innerHTML = 'Unlock Private Client (₹2,499 One-Time) &rarr;';
+          ctaBtn.onclick = () => AppRouter.selectPlan('private_client');
+        } else {
+          ctaBtn.innerHTML = 'Unlock Pro Report (₹799 One-Time) &rarr;';
+          ctaBtn.onclick = () => AppRouter.selectPlan('pro');
+        }
+      }
 
       if (modal) modal.classList.add('active');
     }
@@ -261,7 +274,8 @@
         printReportBtn.onclick = () => {
           AppRouter.triggerUpgradeGate(
             'Unlock Executive 9-Section PDF Export',
-            'Generating the full private wealth diagnostic report is reserved for Pro and Private Client members. Upgrade today to unlock instant PDF dossiers.'
+            'Generating the full private wealth diagnostic PDF dossier is included in the Pro Wealth Report (₹799 one-time) and Private Client Dossier.',
+            'pro'
           );
         };
       } else {
@@ -276,7 +290,8 @@
         aaFetchBtn.onclick = () => {
           AppRouter.triggerUpgradeGate(
             'Account Aggregator Direct Bank Handshake',
-            'Direct live data synchronization across 40+ banks via RBI Account Aggregator is exclusive to Private Client members. Upgrade to activate automatic multi-bank sync.'
+            'Direct live data synchronization across 40+ banks via RBI Account Aggregator is included in the Private Client Dossier (₹2,499 one-time).',
+            'private_client'
           );
         };
       } else {
@@ -317,13 +332,13 @@
       if (cloudData) {
         state.clientData = { ...state.clientData, ...cloudData };
         populateFormFields();
-        runDiagnosis();
+        runDiagnosis({ save: false });
         showToast('Synced profile and assessment from Firebase Cloud Firestore!');
       }
     };
     
     populateFormFields();
-    runDiagnosis();
+    runDiagnosis({ save: false });
     AppRouter.navigate('landing'); // Default to beautiful landing page
   }
 
@@ -420,6 +435,7 @@
       slider?.addEventListener('input', updateTeaser);
     });
 
+    window._refreshTeaserWidget = updateTeaser;
     updateTeaser();
   }
 
@@ -440,7 +456,14 @@
     if (currencySelect) {
       currencySelect.addEventListener('change', (e) => {
         state.clientData.currency = e.target.value;
-        runDiagnosis();
+        runDiagnosis({ save: false });
+        if (typeof window._refreshTeaserWidget === 'function') {
+          window._refreshTeaserWidget();
+        }
+        const savBoostEl = document.getElementById('val-savings-boost');
+        const emiRedEl = document.getElementById('val-emi-reduction');
+        if (savBoostEl) savBoostEl.textContent = WealthCheckEngine.formatCurrency(state.simulation.savingsBoost, state.clientData.currency) + '/mo';
+        if (emiRedEl) emiRedEl.textContent = WealthCheckEngine.formatCurrency(state.simulation.emiReduction, state.clientData.currency) + '/mo';
       });
     }
 
@@ -453,17 +476,38 @@
       });
     }
 
-    // Assessment Form Inputs (live auto-calculation with debounce)
+    // Assessment Form Inputs (live auto-calculation with debounced cloud sync)
     let debounceTimer;
+    let cloudSaveTimer;
+    const handleAssessmentInput = () => {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        readFormInputs();
+        runDiagnosis({ save: false });
+        clearTimeout(cloudSaveTimer);
+        cloudSaveTimer = setTimeout(() => {
+          if (state.analysis) {
+            FirebaseSync.saveAssessmentAndReport(state.clientData, state.analysis);
+          }
+        }, 2000);
+      }, 200);
+    };
     document.querySelectorAll('#assessment-form input, #assessment-form select').forEach(input => {
-      input.addEventListener('input', () => {
-        clearTimeout(debounceTimer);
-        debounceTimer = setTimeout(() => {
-          readFormInputs();
-          runDiagnosis();
-        }, 200);
-      });
+      input.addEventListener('input', handleAssessmentInput);
+      input.addEventListener('change', handleAssessmentInput);
     });
+
+    // Explicit Save & Compute Assessment buttons
+    const handleComputeAndNavigate = () => {
+      clearTimeout(debounceTimer);
+      clearTimeout(cloudSaveTimer);
+      readFormInputs();
+      runDiagnosis({ save: true });
+      showToast('Assessment saved & 360° diagnostic updated!');
+      AppRouter.navigate('dashboard');
+    };
+    document.getElementById('btn-compute-assessment-top')?.addEventListener('click', handleComputeAndNavigate);
+    document.getElementById('btn-compute-assessment-bottom')?.addEventListener('click', handleComputeAndNavigate);
 
     // What-If Sliders
     const savingsSlider = document.getElementById('slider-savings-boost');
@@ -625,11 +669,11 @@
       const response = await FirebaseSync.fetchMockAccountAggregatorData('HDFC Bank & CAMS (Verified)');
       state.clientData = { ...state.clientData, ...response.verifiedData };
       populateFormFields();
-      runDiagnosis();
+      runDiagnosis({ save: true });
       showToast(`Successfully verified & synchronized with ${response.bankName}!`);
     } catch (e) {
       if (e.message.includes('FEATURE_LOCKED')) {
-        AppRouter.triggerUpgradeGate('Account Aggregator Live Sync', 'Direct multi-bank live fetching is available on the Private Client tier.');
+        AppRouter.triggerUpgradeGate('Account Aggregator Live Sync', 'Direct multi-bank live fetching is included in the Private Client Dossier (₹2,499 one-time).', 'private_client');
       } else {
         showToast('Account Aggregator handshake failed.', 'error');
       }
@@ -714,7 +758,7 @@
   // ============================================================================
   // MASTER DIAGNOSIS RUNNER
   // ============================================================================
-  function runDiagnosis() {
+  function runDiagnosis(options = {}) {
     const analysis = WealthCheckEngine.analyze(state.clientData);
     state.analysis = analysis;
 
@@ -737,7 +781,9 @@
       window.WealthAICopilot.updateContext(state.clientData, analysis);
     }
 
-    FirebaseSync.saveAssessmentAndReport(state.clientData, analysis);
+    if (options.save) {
+      FirebaseSync.saveAssessmentAndReport(state.clientData, analysis);
+    }
   }
 
   // Render SVG Radial Gauge
@@ -1113,7 +1159,15 @@
 
     const containerEl = document.getElementById('leakage-items-container');
     if (containerEl) {
-      containerEl.innerHTML = leakage.leakageItems.map(item => `
+      if (!leakage.leakageItems || leakage.leakageItems.length === 0) {
+        containerEl.innerHTML = `
+          <div class="col-span-full p-6 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-center">
+            <p class="text-sm font-bold text-emerald-400">Zero Hidden Fee or Cash Leakage Detected</p>
+            <p class="text-xs text-slate-300 mt-1">Your current balance sheet shows no unforced mutual fund commission, lazy cash, or tax regime drag.</p>
+          </div>
+        `;
+      } else {
+        containerEl.innerHTML = leakage.leakageItems.map(item => `
         <div class="p-5 rounded-2xl bg-white/5 border border-white/10 flex flex-col justify-between hover:border-red-400/40 transition">
           <div>
             <div class="flex items-center justify-between mb-2">
@@ -1134,6 +1188,7 @@
           </div>
         </div>
       `).join('');
+      }
     }
   }
 
@@ -1182,7 +1237,7 @@
               <div>
                 <span class="text-[11px] font-bold tracking-widest uppercase text-gold-light">WealthCheck 360 Diagnostic</span>
                 <h1 class="text-2xl md:text-4xl font-serif font-bold text-white tracking-tight mt-0.5">Personal Financial Health Report</h1>
-                <p class="text-xs text-slate-300 mt-1 font-light">Comprehensive 360-degree diagnostic synthesis across 5 core pillars of household wealth.</p>
+                <p class="text-xs text-slate-300 mt-1 font-light">Comprehensive 360-degree diagnostic synthesis across 6 core pillars of household wealth.</p>
               </div>
 
               <!-- Client Metadata Card -->
@@ -1765,7 +1820,7 @@
         <div class="flex-1 min-h-0 flex flex-col justify-center">
           <div>
             <h2 class="text-xl md:text-2xl font-serif font-bold text-white">Lifestyle Potential & Savings Rate: Your Wealth Capacity</h2>
-            <p class="text-xs text-slate-300 mt-0.5">Peer benchmarking against Upper-Middle Class cohort (${WealthCheckEngine.formatCurrency(c.monthlyIncome * 12, curr)} gross income).</p>
+            <p class="text-xs text-slate-300 mt-0.5">Peer benchmarking against ${analysis.tier.name} cohort (${WealthCheckEngine.formatCurrency(c.monthlyIncome * 12, curr)} gross income).</p>
           </div>
 
           <!-- 3 Big Metric Comparison Cards -->
@@ -1960,7 +2015,7 @@
       if (isPro) {
         bottomPrintBtn.onclick = () => triggerPrintReport();
       } else {
-        bottomPrintBtn.onclick = () => AppRouter.triggerUpgradeGate('Executive PDF Dossier Export', 'Downloadable and printable 9-section presentation dossiers are available on the Pro plan.');
+        bottomPrintBtn.onclick = () => AppRouter.triggerUpgradeGate('Executive PDF Dossier Export', 'Downloadable and printable 9-section presentation dossiers are included in the Pro Wealth Report (₹799 one-time).', 'pro');
       }
     }
   }
@@ -2159,6 +2214,7 @@
       toast.className = 'fixed bottom-6 right-6 z-50 px-4 py-3 rounded-xl text-xs font-semibold shadow-2xl transition-all duration-300 transform translate-y-12 opacity-0 pointer-events-none';
     }, 3500);
   }
+  window.showToast = showToast;
 
   // Boot on DOM Ready
   if (document.readyState === 'loading') {

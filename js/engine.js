@@ -99,37 +99,43 @@ const WealthCheckEngine = {
     return 'uhnw';
   },
 
-  // Normalize and sanitize client inputs
+  // Normalize and sanitize client inputs (preserves legitimate 0 values)
   normalizeInputs(input = {}) {
+    const num = (val, fallback = 0) => (
+      val !== undefined && val !== null && val !== '' && !Number.isNaN(Number(val))
+        ? Math.max(0, Number(val))
+        : fallback
+    );
+
     return {
       clientName: input.clientName || 'Valued Client',
-      clientAge: Number(input.clientAge) || 38,
+      clientAge: num(input.clientAge, 35) || 35,
       householdType: input.householdType || 'dual_income',
-      dependentsCount: Number(input.dependentsCount) || 2,
+      dependentsCount: num(input.dependentsCount, 1),
       currency: input.currency || 'INR',
 
-      monthlyIncome: Math.max(0, Number(input.monthlyIncome) || 125000),
-      monthlyExpenses: Math.max(0, Number(input.monthlyExpenses) || 45000),
-      monthlyEmi: Math.max(0, Number(input.monthlyEmi) || 15000),
+      monthlyIncome: num(input.monthlyIncome, 0),
+      monthlyExpenses: num(input.monthlyExpenses, 0),
+      monthlyEmi: num(input.monthlyEmi, 0),
 
-      liquidEmergencyFund: Math.max(0, Number(input.liquidEmergencyFund) || 600000),
-      totalEquity: Math.max(0, Number(input.totalEquity) || 2500000),
-      totalDebtInvestments: Math.max(0, Number(input.totalDebtInvestments) || 400000),
-      goldRealEstate: Math.max(0, Number(input.goldRealEstate) || 250000),
+      liquidEmergencyFund: num(input.liquidEmergencyFund, 0),
+      totalEquity: num(input.totalEquity, 0),
+      totalDebtInvestments: num(input.totalDebtInvestments, 0),
+      goldRealEstate: num(input.goldRealEstate, 0),
 
-      pureTermInsurance: Math.max(0, Number(input.pureTermInsurance) || 0),
-      employerInsurance: Math.max(0, Number(input.employerInsurance) || 5000000),
-      healthBaseInsurance: Math.max(0, Number(input.healthBaseInsurance) || 1000000),
-      healthSuperTopup: Math.max(0, Number(input.healthSuperTopup) || 0),
+      pureTermInsurance: num(input.pureTermInsurance, 0),
+      employerInsurance: num(input.employerInsurance, 0),
+      healthBaseInsurance: num(input.healthBaseInsurance, 0),
+      healthSuperTopup: num(input.healthSuperTopup, 0),
 
-      mfCount: Math.max(0, Number(input.mfCount) || 6),
-      hasBluechipOverlap: input.hasBluechipOverlap !== undefined ? Boolean(input.hasBluechipOverlap) : true,
+      mfCount: num(input.mfCount, 0),
+      hasBluechipOverlap: input.hasBluechipOverlap !== undefined ? Boolean(input.hasBluechipOverlap) : false,
 
-      taxRegime: input.taxRegime || 'old',
+      taxRegime: input.taxRegime || 'new',
       hasNps: Boolean(input.hasNps),
-      unrealizedLtcg: Math.max(0, Number(input.unrealizedLtcg) || 240000),
+      unrealizedLtcg: num(input.unrealizedLtcg, 0),
 
-      nomineeStatus: input.nomineeStatus || 'partial',
+      nomineeStatus: input.nomineeStatus || 'complete',
       hasWill: Boolean(input.hasWill),
       isWillRegistered: Boolean(input.isWillRegistered)
     };
@@ -150,7 +156,9 @@ const WealthCheckEngine = {
     // --------------------------------------------------------------------------
     const targetRunwayMonths = data.householdType === 'dual_income' ? 6 : 9;
     const targetBufferAmount = data.monthlyExpenses * targetRunwayMonths;
-    const actualRunwayMonths = data.monthlyExpenses > 0 ? (data.liquidEmergencyFund / data.monthlyExpenses) : 12;
+    const actualRunwayMonths = data.monthlyExpenses > 0
+      ? (data.liquidEmergencyFund / data.monthlyExpenses)
+      : (data.liquidEmergencyFund > 0 ? 12 : 0);
     
     let runwayZone = 'Red';
     let liquidityScore = 0;
@@ -190,7 +198,9 @@ const WealthCheckEngine = {
     // --------------------------------------------------------------------------
     // 2. DEBT & SOLVENCY HEALTH DIAGNOSTIC
     // --------------------------------------------------------------------------
-    const dtiRatio = data.monthlyIncome > 0 ? (data.monthlyEmi / data.monthlyIncome) : 0;
+    const dtiRatio = data.monthlyIncome > 0
+      ? (data.monthlyEmi / data.monthlyIncome)
+      : (data.monthlyEmi > 0 ? 1.0 : 0);
     const isDebtTrap = dtiRatio > 0.40;
     const isDtiElevated = dtiRatio > 0.30 && dtiRatio <= 0.40;
 
@@ -315,7 +325,10 @@ const WealthCheckEngine = {
       // Switching to New Regime typically saves 45k - 85k per year for high earners without massive home loans
       taxSavingsOpportunity += 84500;
       recommendedRegime = 'new';
-    } else if (annualIncome < 1200000 && data.taxRegime === 'old') {
+    } else if (annualIncome >= 1200000 && annualIncome < 1500000 && data.taxRegime === 'old') {
+      taxSavingsOpportunity += 62000;
+      recommendedRegime = 'new';
+    } else if (annualIncome > 700000 && annualIncome < 1200000 && data.taxRegime === 'old') {
       taxSavingsOpportunity += 42000;
       recommendedRegime = 'new';
     }
@@ -767,51 +780,53 @@ const WealthCheckEngine = {
     const totalAnnualLeakage = annualMfCommissionDrag + annualOverlapFeeWaste + annualLazyCashLoss + annualTaxHarvestingLoss + annualTaxRegimeDrag;
     const fifteenYearCompoundedDrain = Math.round(totalAnnualLeakage * 28.5);
 
+    const allLeakageItems = [
+      {
+        id: 'regular_mf_commission',
+        title: 'Distributor Mutual Fund Commissions',
+        annualDrag: annualMfCommissionDrag,
+        fifteenYearDrag: fifteenYearMfLoss,
+        description: `Paying ~0.90% extra distributor commission on your ${this.formatCurrency(data.totalEquity, curr)} equity holdings instead of Direct Plans.`,
+        fixAction: 'Switch to Zero-Commission Direct Mutual Fund Plans via MF Central or AMC portals.'
+      },
+      {
+        id: 'overlap_fee_waste',
+        title: 'Overlapping Active Fund Expense Ratios',
+        annualDrag: annualOverlapFeeWaste,
+        fifteenYearDrag: Math.round(annualOverlapFeeWaste * 28.5),
+        description: `Paying active 1.8% management fees on ${this.formatCurrency(overlappingEquity, curr)} across ${data.mfCount || 'multiple'} funds that hold identical top-5 mega caps.`,
+        fixAction: 'Replace duplicate large-cap schemes with a single Nifty 50 Index Fund (TER 0.08%).'
+      },
+      {
+        id: 'lazy_cash_yield',
+        title: 'Lazy Bank Account Cash Drag',
+        annualDrag: annualLazyCashLoss,
+        fifteenYearDrag: Math.round(annualLazyCashLoss * 28.5),
+        description: `Holding ${this.formatCurrency(excessCash, curr)} in standard 2.75% savings accounts instead of 6.8% auto-sweep FDs or liquid funds.`,
+        fixAction: 'Activate auto-sweep MOD (Multi-Option Deposit) on primary bank accounts.'
+      },
+      {
+        id: 'missed_tax_harvesting',
+        title: 'Unclaimed Section 112A LTCG Exemption',
+        annualDrag: annualTaxHarvestingLoss,
+        fifteenYearDrag: Math.round(annualTaxHarvestingLoss * 28.5),
+        description: `Failing to reset your capital gains cost basis before March 31 forfeits the ₹1.25L annual tax-free allowance.`,
+        fixAction: 'Execute annual March LTCG tax harvesting by redeeming and immediately rebuying equity.'
+      },
+      ...(annualTaxRegimeDrag > 0 ? [{
+        id: 'tax_regime_inefficiency',
+        title: 'Old Tax Regime Surcharge Inefficiency',
+        annualDrag: annualTaxRegimeDrag,
+        fifteenYearDrag: Math.round(annualTaxRegimeDrag * 28.5),
+        description: `Higher tax brackets under Old Regime leak ₹84,500/yr compared to FY 2025-26 New Regime slabs.`,
+        fixAction: 'Submit Form 10-IEA or elect New Tax Regime during annual employer declaration.'
+      }] : [])
+    ];
+
     return {
       totalAnnualLeakage,
       fifteenYearCompoundedDrain,
-      leakageItems: [
-        {
-          id: 'regular_mf_commission',
-          title: 'Distributor Mutual Fund Commissions',
-          annualDrag: annualMfCommissionDrag,
-          fifteenYearDrag: fifteenYearMfLoss,
-          description: `Paying ~0.90% extra distributor commission on your ${this.formatCurrency(data.totalEquity, curr)} equity holdings instead of Direct Plans.`,
-          fixAction: 'Switch to Zero-Commission Direct Mutual Fund Plans via MF Central or AMC portals.'
-        },
-        {
-          id: 'overlap_fee_waste',
-          title: 'Overlapping Active Fund Expense Ratios',
-          annualDrag: annualOverlapFeeWaste,
-          fifteenYearDrag: Math.round(annualOverlapFeeWaste * 28.5),
-          description: `Paying active 1.8% management fees on ${this.formatCurrency(overlappingEquity, curr)} across 6 funds that hold identical top-5 mega caps.`,
-          fixAction: 'Replace duplicate large-cap schemes with a single Nifty 50 Index Fund (TER 0.08%).'
-        },
-        {
-          id: 'lazy_cash_yield',
-          title: 'Lazy Bank Account Cash Drag',
-          annualDrag: annualLazyCashLoss,
-          fifteenYearDrag: Math.round(annualLazyCashLoss * 28.5),
-          description: `Holding ${this.formatCurrency(excessCash, curr)} in standard 2.75% savings accounts instead of 6.8% auto-sweep FDs or liquid funds.`,
-          fixAction: 'Activate auto-sweep MOD (Multi-Option Deposit) on primary bank accounts.'
-        },
-        {
-          id: 'missed_tax_harvesting',
-          title: 'Unclaimed Section 112A LTCG Exemption',
-          annualDrag: annualTaxHarvestingLoss,
-          fifteenYearDrag: Math.round(annualTaxHarvestingLoss * 28.5),
-          description: `Failing to reset your capital gains cost basis before March 31 forfeits the ₹1.25L annual tax-free allowance.`,
-          fixAction: 'Execute annual March LTCG tax harvesting by redeeming and immediately rebuying equity.'
-        },
-        ...(annualTaxRegimeDrag > 0 ? [{
-          id: 'tax_regime_inefficiency',
-          title: 'Old Tax Regime Surcharge Inefficiency',
-          annualDrag: annualTaxRegimeDrag,
-          fifteenYearDrag: Math.round(annualTaxRegimeDrag * 28.5),
-          description: `Higher tax brackets under Old Regime leak ₹84,500/yr compared to FY 2025-26 New Regime slabs.`,
-          fixAction: 'Submit Form 10-IEA or elect New Tax Regime during annual employer declaration.'
-        }] : [])
-      ]
+      leakageItems: allLeakageItems.filter(item => item.annualDrag > 0)
     };
   }
 };

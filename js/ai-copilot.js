@@ -125,7 +125,7 @@
       } else {
         const used = this.getUsedQueriesCount();
         const remaining = Math.max(0, this.freeQueriesLimit - used);
-        badgeEl.innerHTML = `<span class="text-slate-400">Free Tier: <strong class="${remaining === 0 ? 'text-red-400' : 'text-gold-light'}">${remaining}/${this.freeQueriesLimit}</strong> queries left</span>`;
+        badgeEl.innerHTML = `<span class="text-slate-400">Free Preview: <strong class="${remaining === 0 ? 'text-red-400' : 'text-gold-light'}">${remaining}/${this.freeQueriesLimit}</strong> queries left</span>`;
       }
     },
 
@@ -304,7 +304,8 @@
           if (window.AppRouter && window.AppRouter.triggerUpgradeGate) {
             window.AppRouter.triggerUpgradeGate(
               'Unlock Unlimited WealthCheck AI Copilot',
-              'You have utilized your 3 complimentary AI Copilot inquiries for this billing cycle. Upgrade to Pro Wealth for unconstrained real-time advisory, deep tax planning, and portfolio restructuring.'
+              'You have used your 3 complimentary AI Copilot inquiries. Unlock the Full Diagnostic Report (₹799 one-time) for unlimited real-time advisory, deep tax planning, and portfolio restructuring.',
+              'pro'
             );
           } else {
             alert('Free AI inquiries limit reached (3/3). Please upgrade to Pro Wealth for unlimited advisory access.');
@@ -445,20 +446,22 @@
       const a = this.analysis || { pillars: {}, roadmap: [] };
       const curr = c.currency || 'INR';
 
-      const income = c.monthlyIncome || 500000;
+      const num = (v, fb = 0) => (v !== undefined && v !== null && v !== '' && !Number.isNaN(Number(v))) ? Number(v) : fb;
+      const income = num(c.monthlyIncome, 0);
       const annualIncome = income * 12;
-      const expenses = c.monthlyExpenses || 150000;
-      const emi = c.monthlyEmi || 45000;
+      const expenses = num(c.monthlyExpenses, 0);
+      const emi = num(c.monthlyEmi, 0);
       const monthlyBurn = expenses + emi;
       const investableSurplus = Math.max(0, income - monthlyBurn);
-      const runwayMonths = a.pillars?.Liquidity?.actualRunwayMonths || (expenses > 0 ? (c.liquidEmergencyFund / expenses).toFixed(1) : 6.0);
-      const hlvGap = a.pillars?.Risk?.hlvGap || 35000000;
-      const overlapPct = a.pillars?.Hygiene?.overlapPercentage || 62;
-      const mfCount = c.mfCount || 6;
-      const totalEquity = c.totalEquity || 12500000;
-      const totalDebt = c.totalDebtInvestments || 2500000;
-      const goldRe = c.goldRealEstate || 1500000;
-      const netWorth = totalEquity + totalDebt + goldRe + (c.liquidEmergencyFund || 0);
+      const liquidFund = num(c.liquidEmergencyFund, 0);
+      const runwayMonths = a.pillars?.Liquidity?.actualRunwayMonths ?? (expenses > 0 ? Number((liquidFund / expenses).toFixed(1)) : 0);
+      const hlvGap = a.pillars?.Risk?.hlvGap ?? 0;
+      const overlapPct = a.pillars?.Hygiene?.overlapPercentage ?? (c.hasBluechipOverlap ? 62 : 24);
+      const mfCount = num(c.mfCount, 0);
+      const totalEquity = num(c.totalEquity, 0);
+      const totalDebt = num(c.totalDebtInvestments, 0);
+      const goldRe = num(c.goldRealEstate, 0);
+      const netWorth = totalEquity + totalDebt + goldRe + liquidFund;
 
       // USP 1: THE BLACK SWAN FINANCIAL FIRE-DRILL & CRISIS STRESS-TEST
       if (q.includes('fire-drill') || q.includes('firedrill') || q.includes('crisis') || q.includes('black swan') || q.includes('resilience') || q.includes('stress') || q.includes('shock')) {
@@ -489,20 +492,17 @@ We stress-tested your household balance sheet against 4 simultaneous catastrophi
       // USP 2: HIDDEN WEALTH LEAKAGE SCANNER & COMPOUNDING FRICTION AUDIT
       if (q.includes('leakage') || q.includes('wealth leakage') || q.includes('hidden fee') || q.includes('friction') || q.includes('commission drag') || q.includes('lazy cash') || q.includes('unforced')) {
         const leakage = WealthCheckEngine.auditWealthLeakage(c);
+        const itemsMd = leakage.leakageItems.length > 0
+          ? leakage.leakageItems.map((item, idx) => `${idx + 1}. **${item.title}**: Leaks **${WealthCheckEngine.formatCurrency(item.annualDrag, curr)}/year** (${WealthCheckEngine.formatCurrency(item.fifteenYearDrag, curr)} over 15y).\n   * *Fix*: ${item.fixAction}`).join('\n')
+          : 'No significant annual fee or cash friction drags were detected on your current inputs.';
+
         return `### 💸 Wealth Leakage Audit: ${WealthCheckEngine.formatCurrency(leakage.totalAnnualLeakage, curr)} Lost Annually
 Our diagnostic engine identified **${WealthCheckEngine.formatCurrency(leakage.totalAnnualLeakage, curr)}** in unforced annual capital leakage. Over 15 years, this robs **${WealthCheckEngine.formatCurrency(leakage.fifteenYearCompoundedDrain, curr)}** from your family's compounding!
 
-**The 5 Friction Drags Identified:**
-1. **Regular Fund Distributor Commissions**: Paying ~0.90% extra drag on your \`${WealthCheckEngine.formatCurrency(totalEquity, curr)}\` portfolio leaks **${WealthCheckEngine.formatCurrency(totalEquity * 0.009, curr)}/year**.
-   * *Fix*: Switch to Direct Plans via MF Central or AMC portals (saves ~₹32 Lakhs over 15y).
-2. **Overlapping Active Scheme Fees**: Paying active 1.8% management fees on 6 funds with 62% overlap wastes **${WealthCheckEngine.formatCurrency(totalEquity * 0.62 * 0.015, curr)}/year**.
-   * *Fix*: Consolidate duplicate large-caps into a 0.08% TER Nifty 50 Index Fund.
-3. **Lazy Savings Account Cash**: Holding excess cash at 2.75% vs 6.8% liquid yield leaks **${WealthCheckEngine.formatCurrency(Math.max(0, (c.liquidEmergencyFund || 1200000) - (monthlyBurn * 2)) * 0.0405, curr)}/year**.
-   * *Fix*: Enable auto-sweep Multi-Option Deposits (MOD) on your salary account.
-4. **Unclaimed Section 112A LTCG Exemption**: Missing the annual March 31 tax-free ₹1.25L capital gains reset wastes **${WealthCheckEngine.formatCurrency(Math.min(125000, c.unrealizedLtcg || 240000) * 0.125, curr)}/year**.
-5. **Old Tax Regime Surcharge**: High bracket slabs under Old Regime cause **₹84,500/year** excess tax.
+**Identified Friction Drags:**
+${itemsMd}
 
-*Executing these 5 zero-cost steps reclaims all ${WealthCheckEngine.formatCurrency(leakage.totalAnnualLeakage, curr)} directly into your net worth.*`;
+*Executing these zero-cost steps reclaims ${WealthCheckEngine.formatCurrency(leakage.totalAnnualLeakage, curr)}/year directly into your net worth.*`;
       }
 
       // 1. MUTUAL FUND OVERLAP & PORTFOLIO CLUTTER
@@ -564,8 +564,11 @@ At your current annual income of **${WealthCheckEngine.formatCurrency(annualInco
 
       // 4. WILL, NOMINEE & ESTATE PROBATE PLANNING
       if (q.includes('will') || q.includes('nominee') || q.includes('estate') || q.includes('probate') || q.includes('succession') || q.includes('heir') || q.includes('inheritance')) {
+        const willStatusLabel = c.hasWill && c.isWillRegistered
+          ? 'Registered Estate Will Active'
+          : (c.hasWill ? 'Drafted Will (Not Yet Legally Registered)' : 'Unregistered / Without a Will');
         return `### 📜 Estate Governance: The Critical Nominee vs Legal Heir Fallacy
-Your current estate diagnostic status is marked **Unregistered / Without a Will**, which leaves your assets exposed to severe legal delays.
+Your current estate diagnostic status is marked **${willStatusLabel}** (Nominees: **${c.nomineeStatus || 'pending review'}**).
 
 **1. Supreme Court Precedent (Ram Chander Talwar & Sarojini Ramaswami):**
 * A common misconception in India is that naming a nominee makes them the owner.
@@ -583,13 +586,21 @@ Your current estate diagnostic status is marked **Unregistered / Without a Will*
 
       // 5. EARLY RETIREMENT / FIRE AT AGE 48
       if (q.includes('retire') || q.includes('fire') || q.includes('48') || q.includes('corpus') || q.includes('freedom') || q.includes('pension')) {
-        const clientAge = c.clientAge || 38;
-        const targetAge = 48;
+        const clientAge = num(c.clientAge, 35) || 35;
+        const targetAge = Math.max(clientAge + 5, 48);
         const yearsToRetire = Math.max(1, targetAge - clientAge);
         const currentAnnualBurn = expenses * 12;
         const inflationRate = 0.06; // 6% Indian CPI
         const futureAnnualBurn = currentAnnualBurn * Math.pow(1 + inflationRate, yearsToRetire);
         const targetCorpus = futureAnnualBurn * 30; // 30x Safe Withdrawal Corpus (3.33% SWR)
+
+        const rMonthly = 0.12 / 12;
+        const nMonths = yearsToRetire * 12;
+        const existingCompounded = netWorth * Math.pow(1.11, yearsToRetire);
+        const sipCompounded = investableSurplus > 0 ? investableSurplus * ((Math.pow(1 + rMonthly, nMonths) - 1) / rMonthly) * (1 + rMonthly) : 0;
+        const projectedTotal = existingCompounded + sipCompounded;
+        const isAchievable = targetCorpus > 0 && projectedTotal >= targetCorpus * 0.9;
+        const shortfall = Math.max(0, targetCorpus - projectedTotal);
 
         return `### 🏖️ Retirement Readiness: Can ${c.clientName || 'You'} Retire Early at Age ${targetAge}?
 * **Current Age**: ${clientAge} years | **Time Horizon**: ${yearsToRetire} years.
@@ -600,12 +611,14 @@ Your current estate diagnostic status is marked **Unregistered / Without a Will*
 * Using a conservative **30x Rule (3.33% Safe Withdrawal Rate)** tailored for Indian longevity up to age 85, your **Target FIRE Corpus is \`${WealthCheckEngine.formatCurrency(targetCorpus, curr)}\`**.
 
 **2. Projection Feasibility:**
-* **Existing Wealth**: \`${WealthCheckEngine.formatCurrency(netWorth, curr)}\` growing at a blended 11% p.a. over ${yearsToRetire} years will compound to ~\`${WealthCheckEngine.formatCurrency(netWorth * Math.pow(1.11, yearsToRetire), curr)}\`.
-* **Monthly Surplus**: Investing your current investable surplus of **\`${WealthCheckEngine.formatCurrency(investableSurplus, curr)}/month\`** at 12% CAGR yields an additional **\`${WealthCheckEngine.formatCurrency(investableSurplus * 230, curr)}\`** over 10 years.
-* **Projected Total Wealth at 48**: **~₹10.5 - ₹11.2 Crores**.
+* **Existing Wealth**: \`${WealthCheckEngine.formatCurrency(netWorth, curr)}\` growing at a blended 11% p.a. over ${yearsToRetire} years compounds to ~\`${WealthCheckEngine.formatCurrency(existingCompounded, curr)}\`.
+* **Monthly Surplus SIP**: Investing your current investable surplus of **\`${WealthCheckEngine.formatCurrency(investableSurplus, curr)}/month\`** at 12% CAGR over ${yearsToRetire} years adds **\`${WealthCheckEngine.formatCurrency(sipCompounded, curr)}\`**.
+* **Projected Total Wealth at ${targetAge}**: **\`${WealthCheckEngine.formatCurrency(projectedTotal, curr)}\`**.
 
-**CFP Verdict:** 
-✅ **YES, FIRE at 48 is highly achievable!** However, you must immediately eliminate the 62% bluechip overlap and maintain an automated SIP discipline of at least \`₹2,00,000/month\`.`;
+**CFP Verdict:**
+${isAchievable
+  ? `✅ **YES, FIRE at ${targetAge} is on track!** Keep eliminating fee drag (${overlapPct}% overlap) and stay consistent with your automated monthly SIP discipline.`
+  : `⚠️ **Gap Identified (${WealthCheckEngine.formatCurrency(shortfall, curr)} shortfall)**: To hit FIRE by ${targetAge}, increase your monthly SIP via annual 10% step-ups, cut hidden portfolio fee leakage, or extend your horizon by 3–5 years.`}`;
       }
 
       // 6. REAL ESTATE / HOME AFFORDABILITY (₹1.5 CR PURCHASE)
@@ -615,10 +628,19 @@ Your current estate diagnostic status is marked **Unregistered / Without a Will*
         const stampDutyReg = propertyPrice * 0.07; // 7% stamp duty & registration
         const upfrontCashRequired = downpayment + stampDutyReg;
         const loanAmount = propertyPrice * 0.80; // 1.2 Cr
-        // EMI on 1.2 Cr @ 8.65% for 20 years = ~105,300/month
         const newEmi = 105300;
         const totalNewEmi = emi + newEmi;
-        const newDti = Math.round((totalNewEmi / income) * 100);
+        const newDti = income > 0 ? Math.round((totalNewEmi / income) * 100) : 100;
+        const postMortgageSurplus = investableSurplus - newEmi;
+
+        let dtiVerdict = '';
+        if (newDti <= 35 && postMortgageSurplus >= 0) {
+          dtiVerdict = `✅ At a **${newDti}% DTI**, the mortgage is comfortably serviceable within your \`${WealthCheckEngine.formatCurrency(income, curr)}\` monthly income, leaving **\`${WealthCheckEngine.formatCurrency(postMortgageSurplus, curr)}/month\`** for ongoing investments.`;
+        } else if (newDti <= 45 && postMortgageSurplus >= 0) {
+          dtiVerdict = `⚠️ At a **${newDti}% DTI**, the mortgage stretches above the safe 35% threshold. Your monthly investable surplus drops to **\`${WealthCheckEngine.formatCurrency(postMortgageSurplus, curr)}\`**, which can delay retirement goals by 3–4 years.`;
+        } else {
+          dtiVerdict = `🚨 **High Risk (${newDti}% DTI)**: A ₹1.5 Cr purchase creates an unsustainable EMI burden relative to your current \`${WealthCheckEngine.formatCurrency(income, curr)}\` monthly income. Consider a higher downpayment, a smaller ticket size, or building income first.`;
+        }
 
         return `### 🏠 Real Estate Stress-Test: Can You Afford a ₹1.5 Cr Home?
 Evaluating the impact on your balance sheet and cash flow:
@@ -628,7 +650,7 @@ Evaluating the impact on your balance sheet and cash flow:
 * **Stamp Duty & Registration (7%)**: \`${WealthCheckEngine.formatCurrency(stampDutyReg, curr)}\`
 * **Interior & Handover Buffer**: ~\`${WealthCheckEngine.formatCurrency(1000000, curr)}\`
 * **Total Liquid Capital Needed**: **\`${WealthCheckEngine.formatCurrency(upfrontCashRequired + 1000000, curr)}\`**
-* *Caution*: Siphoning this entirely from your current liquid and debt buffers would deplete your emergency runway to zero. You must fund this without liquidating your emergency buffer.
+* *Caution*: Never liquidate your emergency buffer to fund downpayment and registration costs.
 
 **2. Monthly Cash Flow & DTI Impact:**
 * **New Home Loan**: \`${WealthCheckEngine.formatCurrency(loanAmount, curr)}\` @ 8.65% for 20 years.
@@ -637,19 +659,23 @@ Evaluating the impact on your balance sheet and cash flow:
 * **Revised Debt-to-Income (DTI)**: **${newDti}%** (Safe threshold is <35%).
 
 **CFP Advice:**
-At a **${newDti}% DTI**, the mortgage is mathematically serviceable within your \`${WealthCheckEngine.formatCurrency(income, curr)}\` monthly income. However, your monthly investable surplus will decline from **\`${WealthCheckEngine.formatCurrency(investableSurplus, curr)}\`** to **\`${WealthCheckEngine.formatCurrency(investableSurplus - newEmi, curr)}\`**, delaying your early retirement milestone by approximately 3.5 years.`;
+${dtiVerdict}`;
       }
 
       // 7. EMERGENCY RUNWAY & LIQUIDITY
       if (q.includes('emergency') || q.includes('runway') || q.includes('liquid') || q.includes('fd') || q.includes('savings')) {
+        const targetRunway = a.pillars?.Liquidity?.targetRunwayMonths || (c.householdType === 'single_income' ? 9 : 6);
+        const runwayVerdict = runwayMonths >= targetRunway
+          ? `Your current **${runwayMonths}-month buffer is robust** (exceeds the ${targetRunway}-month target).`
+          : `⚠️ Your current **${runwayMonths}-month buffer is below the ${targetRunway}-month target**—prioritize topping up liquid reserves before adding aggressive equity exposure.`;
         return `### 🌊 Liquidity & Emergency Buffer Diagnosis
-* **Current Liquid Reserves**: \`${WealthCheckEngine.formatCurrency(c.liquidEmergencyFund || 1200000, curr)}\`
+* **Current Liquid Reserves**: \`${WealthCheckEngine.formatCurrency(liquidFund, curr)}\`
 * **Monthly Household Burn**: \`${WealthCheckEngine.formatCurrency(expenses + emi, curr)}\` (Expenses + EMIs)
 * **Actual Runway**: **${runwayMonths} Months**
 
-**CFP Benchmark for Upper Middle Class:**
-* Optimal emergency runway for dual-income households with 2 dependents is **6.0 to 8.0 Months**.
-* **Status**: Your current **${runwayMonths}-month buffer is robust**. 
+**CFP Benchmark:**
+* Optimal emergency runway for your household structure is **${targetRunway}.0+ Months**.
+* **Status**: ${runwayVerdict}
 
 **Optimal Buffer Allocation:**
 1. **1 Month burn in Bank Savings Account** for immediate ATM/UPI liquidity.
@@ -689,17 +715,18 @@ For your **${c.dependentsCount || 2} children**, planning for college admissions
       }
 
       // 10. DEFAULT / COMPREHENSIVE FINANCIAL ADVISOR RESPONSE
+      const savingsRatePct = income > 0 ? Math.round((investableSurplus / income) * 100) : 0;
       return `### 🧭 Comprehensive CFP Diagnostic Assessment
 Based on your active financial diagnostics, here is an executive synthesis for **${c.clientName || 'Valued Client'}**:
 
-* **Overall Score**: \`${Math.round(a.finalScore || 68)}/100\` (${a.gradeLabel || 'Solid Momentum'})
+* **Overall Score**: \`${Math.round(a.finalScore ?? 0)}/100\` (${a.gradeLabel || 'Diagnostic Active'})
 * **Net Worth**: \`${WealthCheckEngine.formatCurrency(netWorth, curr)}\`
-* **Monthly Savings Surplus**: \`${WealthCheckEngine.formatCurrency(investableSurplus, curr)}/month\` (${Math.round((investableSurplus / income) * 100)}% savings rate)
+* **Monthly Savings Surplus**: \`${WealthCheckEngine.formatCurrency(investableSurplus, curr)}/month\` (${savingsRatePct}% savings rate)
 
 **Top 3 Fiduciary Recommendations to Execute This Quarter:**
-1. **Hedging Family Protection**: Procure an independent **${WealthCheckEngine.formatCurrency(hlvGap, curr)} pure term policy** under the **Married Women's Property Act (MWPA)** to insulate your family from employment transitions.
-2. **Cleanse Portfolio Overlap**: Streamline your ${mfCount} mutual funds into a low-cost index core, eliminating the **62% concentration** across the 5 mega-cap counters.
-3. **Switch to New Tax Regime**: Capture **${WealthCheckEngine.formatCurrency(a.pillars?.Tax?.annualSavings || 84500, curr)}** in direct annual tax savings and execute your annual Section 112A LTCG harvesting.
+1. **Hedging Family Protection**: ${hlvGap > 0 ? `Procure an independent **${WealthCheckEngine.formatCurrency(hlvGap, curr)} pure term policy** under the **Married Women's Property Act (MWPA)** to insulate your family from employment transitions.` : 'Your Human Life Value protection is well covered—review MWPA endorsement and Super Top-Up health cover.'}
+2. **Cleanse Portfolio Overlap**: Streamline your ${mfCount} mutual funds into a low-cost index core to reduce **${overlapPct}% concentration** across mega-cap counters.
+3. **Tax Optimization**: Capture **${WealthCheckEngine.formatCurrency(a.pillars?.Tax?.annualSavings ?? 0, curr)}** in direct annual tax savings and execute annual Section 112A LTCG harvesting.
 
 *Feel free to tap any of the smart prompt pills below or ask me a specific query regarding home buying, FIRE retirement, or tax restructuring.*`;
     },
@@ -737,7 +764,7 @@ Guidelines:
 - Provide structured markdown with bold headings and concrete steps.
 - Avoid generic disclaimers or passive answers. Deliver elite wealth advisory insights.`;
 
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`;
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
 
       const payload = {
         contents: [

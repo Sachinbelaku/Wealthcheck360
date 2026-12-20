@@ -82,7 +82,7 @@
       </nav>
     </div>
 
-    <!-- Right Header Controls: Currency, Supabase Pill, Auth / User Avatar -->
+    <!-- Right Header Controls: Currency, Firebase Pill, Auth / User Avatar -->
     <div class="flex items-center gap-3">
       <!-- Dynamic Wealth Tier Badge (Calculated from Client Income) -->
       <div id="header-wealth-selector-container" class="hidden sm:flex items-center gap-1.5 bg-white/5 border border-white/10 rounded-xl px-2.5 py-1 text-xs">
@@ -107,7 +107,7 @@
 
       <!-- User Auth Container -->
       <div id="header-auth-container">
-        <!-- Rendered dynamically by SupabaseSync.updateUserUI() -->
+        <!-- Rendered dynamically by FirebaseSync.updateUserUI() -->
       </div>
     </div>
   </header>
@@ -193,7 +193,7 @@
               Launch Free Diagnostic Cockpit &rarr;
             </button>
             <button onclick="window.AppRouter.navigate('pricing')" class="btn-outline text-sm py-3 px-6">
-              View Subscription Plans
+              View Report Pricing
             </button>
           </div>
 
@@ -446,92 +446,92 @@
         </div>
       </div>
 
-      <!-- PRICING & SUBSCRIPTION TIERS SECTION -->
+      <!-- ONE-TIME REPORT PRICING SECTION -->
       <div id="pricing-section" class="max-w-6xl mx-auto px-4 lg:px-8 py-20">
         <div class="text-center max-w-3xl mx-auto mb-12">
-          <span class="text-xs font-bold text-gold-light tracking-widest uppercase">Subscribe-Based Service</span>
-          <h2 class="text-3xl sm:text-4xl font-serif font-bold text-white mt-2">Transparent Subscription Plans</h2>
-          <p class="text-sm text-slate-300 mt-2">Unlock deep diagnostic modules, automated tax harvesting calculators, and executive PDF reports with zero commission bias.</p>
+          <span class="text-xs font-bold text-gold-light tracking-widest uppercase">Transparent One-Time Pricing</span>
+          <h2 class="text-3xl sm:text-4xl font-serif font-bold text-white mt-2">One-Time Diagnostic Report Packages</h2>
+          <p class="text-sm text-slate-300 mt-2">Pay once per report—no recurring subscriptions or hidden renewals. Unlock deep diagnostic modules, automated tax harvesting calculators, and executive PDF dossiers with zero commission bias.</p>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
           
-          <!-- Plan 1: Explorer (Free) -->
+          <!-- Package 1: Explorer (Free) -->
           <div class="pricing-card flex flex-col justify-between">
             <div>
               <span class="text-xs font-bold uppercase text-slate-400 tracking-wider">Explorer</span>
-              <h3 class="text-2xl font-bold text-white mt-1">Free Tier</h3>
-              <p class="text-xs text-slate-400 mt-1">Basic financial health scan for curious individuals.</p>
+              <h3 class="text-2xl font-bold text-white mt-1">Free Diagnostic Preview</h3>
+              <p class="text-xs text-slate-400 mt-1">Basic financial health scan for individuals getting started.</p>
               <div class="my-6">
                 <span class="text-4xl font-mono font-bold text-white">₹0</span>
-                <span class="text-xs text-slate-400">/ forever</span>
+                <span class="text-xs text-slate-400">one-time (Free)</span>
               </div>
               <ul class="text-xs text-slate-300 space-y-3 pb-6 border-t border-white/10 pt-4">
                 <li class="flex items-center gap-2">✓ Basic 360° Financial Health Score</li>
                 <li class="flex items-center gap-2">✓ Emergency Runway & DTI Ratio Check</li>
                 <li class="flex items-center gap-2">✓ Community Peer Benchmark averages</li>
-                <li class="flex items-center gap-2 text-gold-light">✓ <strong>3 AI Copilot Inquiries</strong> / month</li>
+                <li class="flex items-center gap-2 text-gold-light">✓ <strong>3 Complimentary AI Copilot Inquiries</strong></li>
                 <li class="flex items-center gap-2 text-slate-500">✗ Detailed 5-Stock Overlap Breakdown</li>
                 <li class="flex items-center gap-2 text-slate-500">✗ Dual-Regime Tax Alpha Calculator</li>
                 <li class="flex items-center gap-2 text-slate-500">✗ Executive 9-Section PDF Export</li>
               </ul>
             </div>
             <button onclick="window.AppRouter.selectPlan('free')" class="btn-outline w-full justify-center text-xs py-3 mt-4">
-              Current Plan / Select Free
+              Start Free Preview
             </button>
           </div>
 
-          <!-- Plan 2: Pro Wealth (Most Popular) -->
+          <!-- Package 2: Pro Wealth Report (Most Popular) -->
           <div class="pricing-card featured flex flex-col justify-between">
             <div class="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-gold-primary text-black font-bold text-[10px] uppercase tracking-wider shadow-lg">
-              ⭐ Most Popular Advisory
+              ⭐ Most Popular Report
             </div>
             <div>
-              <span class="text-xs font-bold uppercase text-gold-light tracking-wider">Pro Wealth Plan</span>
+              <span class="text-xs font-bold uppercase text-gold-light tracking-wider">Pro Wealth Report</span>
               <h3 class="text-2xl font-bold text-white mt-1">Full Diagnostic Suite</h3>
-              <p class="text-xs text-slate-300 mt-1">For working professionals seeking actionable wealth alpha.</p>
+              <p class="text-xs text-slate-300 mt-1">Complete one-time diagnostic dossier for working professionals seeking wealth alpha.</p>
               <div class="my-6">
                 <span class="text-4xl font-mono font-bold text-gold-light">₹799</span>
-                <span class="text-xs text-slate-300">/ month</span>
-                <span class="block text-[11px] text-emerald-400 mt-0.5">Billed annually (Save ₹2,400)</span>
+                <span class="text-xs text-slate-300">one-time</span>
+                <span class="block text-[11px] text-emerald-400 mt-0.5">Single one-time payment • No recurring subscription</span>
               </div>
               <ul class="text-xs text-slate-200 space-y-3 pb-6 border-t border-white/10 pt-4 font-medium">
                 <li class="flex items-center gap-2 text-white">✓ <strong>Complete 6-Pillar Deep Breakdown</strong></li>
                 <li class="flex items-center gap-2 text-white">✓ <strong>Unlimited WealthCheck AI Copilot</strong></li>
                 <li class="flex items-center gap-2 text-white">✓ <strong>5-Stock Mega-Cap Overlap Detection</strong></li>
                 <li class="flex items-center gap-2 text-white">✓ <strong>Dual-Regime Tax Reclaim Engine</strong></li>
+                <li class="flex items-center gap-2 text-white">✓ <strong>Black Swan Crisis Fire-Drill & Leakage Audit</strong></li>
                 <li class="flex items-center gap-2 text-white">✓ <strong>What-If Net Worth Simulation Sandbox</strong></li>
                 <li class="flex items-center gap-2 text-white">✓ <strong>Executive 9-Section Printable PDF Dossier</strong></li>
-                <li class="flex items-center gap-2 text-white">✓ Unlimited Re-Assessments & Progress Tracking</li>
               </ul>
             </div>
             <button onclick="window.AppRouter.selectPlan('pro')" class="btn-gold w-full justify-center text-xs py-3 mt-4">
-              Activate Pro Plan &rarr;
+              Unlock Pro Report (₹799 One-Time) &rarr;
             </button>
           </div>
 
-          <!-- Plan 3: Private Client -->
+          <!-- Package 3: Private Client Dossier -->
           <div class="pricing-card flex flex-col justify-between">
             <div>
               <span class="text-xs font-bold uppercase text-amber-300 tracking-wider">Private Client</span>
-              <h3 class="text-2xl font-bold text-white mt-1">Family Office Suite</h3>
-              <p class="text-xs text-slate-400 mt-1">For affluent families and business leaders.</p>
+              <h3 class="text-2xl font-bold text-white mt-1">Family Office Dossier</h3>
+              <p class="text-xs text-slate-400 mt-1">Comprehensive one-time report and advisory review for affluent families.</p>
               <div class="my-6">
                 <span class="text-4xl font-mono font-bold text-white">₹2,499</span>
-                <span class="text-xs text-slate-400">/ month</span>
-                <span class="block text-[11px] text-slate-400 mt-0.5">Annual concierge membership</span>
+                <span class="text-xs text-slate-400">one-time</span>
+                <span class="block text-[11px] text-slate-400 mt-0.5">Single one-time payment • Includes 1-on-1 review</span>
               </div>
               <ul class="text-xs text-slate-300 space-y-3 pb-6 border-t border-white/10 pt-4">
-                <li class="flex items-center gap-2">✓ <strong>Everything in Pro Wealth Plan</strong></li>
-                <li class="flex items-center gap-2">✓ <strong>Unlimited Priority AI Copilot Advisory</strong></li>
+                <li class="flex items-center gap-2">✓ <strong>Everything in Pro Wealth Report</strong></li>
+                <li class="flex items-center gap-2">✓ <strong>Priority AI Copilot Advisory</strong></li>
                 <li class="flex items-center gap-2">✓ <strong>Direct RBI Account Aggregator Live Sync</strong></li>
                 <li class="flex items-center gap-2">✓ <strong>Estate Will & Succession Legal Audit</strong></li>
-                <li class="flex items-center gap-2">✓ Annual 1-on-1 Review with Senior Wealth Advisory Specialist</li>
+                <li class="flex items-center gap-2">✓ 1-on-1 Review Session with Senior Wealth Specialist</li>
                 <li class="flex items-center gap-2">✓ Multi-Entity & Family Trust Structuring Advice</li>
               </ul>
             </div>
             <button onclick="window.AppRouter.selectPlan('private_client')" class="btn-outline w-full justify-center text-xs py-3 mt-4 hover:border-gold-primary">
-              Subscribe to Private Client
+              Unlock Private Client (₹2,499 One-Time)
             </button>
           </div>
 
@@ -1007,8 +1007,8 @@
             <h2 class="text-xl font-bold text-white mt-1">Client Financial Profiler</h2>
             <p class="text-xs text-slate-300">All numbers update the 360 diagnostic score in real time.</p>
           </div>
-          <button onclick="window.AppRouter.navigate('dashboard')" class="btn-gold text-xs py-2 px-4">
-            Compute & View Dashboard &rarr;
+          <button id="btn-compute-assessment-top" type="button" class="btn-gold text-xs py-2 px-4">
+            Save &amp; View 360° Dashboard &rarr;
           </button>
         </div>
       </div>
@@ -1153,17 +1153,23 @@
           </div>
         </div>
 
+        <div class="flex items-center justify-end gap-3 pt-2">
+          <button id="btn-compute-assessment-bottom" type="button" class="btn-gold text-xs py-2.5 px-6">
+            Save Assessment &amp; Generate 360° Report &rarr;
+          </button>
+        </div>
+
       </form>
     </div>
 
     <!-- ==================================================================== -->
-    <!-- VIEW 6: PRICING & SUBSCRIPTION MANAGEMENT PAGE -->
+    <!-- VIEW 6: ONE-TIME REPORT PRICING PAGE -->
     <!-- ==================================================================== -->
     <div id="view-pricing" class="hidden view-fade-in max-w-6xl mx-auto px-4 lg:px-8 py-10">
       <div class="text-center max-w-2xl mx-auto mb-10">
-        <span class="text-xs font-bold text-gold-light tracking-widest uppercase">Subscription Management</span>
-        <h2 class="text-3xl font-serif font-bold text-white mt-1">Choose Your Advisory Membership</h2>
-        <p class="text-xs text-slate-300 mt-2">Active features are provisioned dynamically based on your subscription tier.</p>
+        <span class="text-xs font-bold text-gold-light tracking-widest uppercase">One-Time Report Pricing</span>
+        <h2 class="text-3xl font-serif font-bold text-white mt-1">Choose Your Diagnostic Report Package</h2>
+        <p class="text-xs text-slate-300 mt-2">Simple one-time payment per report—no recurring charges or subscriptions. Features unlock immediately upon selection.</p>
       </div>
 
       <!-- Pricing Cards Grid -->
@@ -1172,75 +1178,78 @@
         <div class="pricing-card flex flex-col justify-between">
           <div>
             <span class="text-xs font-bold uppercase text-slate-400 tracking-wider">Explorer</span>
-            <h3 class="text-2xl font-bold text-white mt-1">Free Tier</h3>
-            <p class="text-xs text-slate-400 mt-1">Basic financial health scan for curious individuals.</p>
+            <h3 class="text-2xl font-bold text-white mt-1">Free Diagnostic Preview</h3>
+            <p class="text-xs text-slate-400 mt-1">Basic financial health scan for individuals getting started.</p>
             <div class="my-6">
               <span class="text-4xl font-mono font-bold text-white">₹0</span>
-              <span class="text-xs text-slate-400">/ forever</span>
+              <span class="text-xs text-slate-400">one-time (Free)</span>
             </div>
             <ul class="text-xs text-slate-300 space-y-3 pb-6 border-t border-white/10 pt-4">
               <li class="flex items-center gap-2">✓ Basic 360° Financial Health Score</li>
               <li class="flex items-center gap-2">✓ Emergency Runway & DTI Ratio Check</li>
               <li class="flex items-center gap-2">✓ Community Peer Benchmark averages</li>
+              <li class="flex items-center gap-2 text-gold-light">✓ <strong>3 Complimentary AI Copilot Inquiries</strong></li>
               <li class="flex items-center gap-2 text-slate-500">✗ Detailed 5-Stock Overlap Breakdown</li>
               <li class="flex items-center gap-2 text-slate-500">✗ Dual-Regime Tax Alpha Calculator</li>
               <li class="flex items-center gap-2 text-slate-500">✗ Executive 9-Section PDF Export</li>
             </ul>
           </div>
           <button onclick="window.AppRouter.selectPlan('free')" class="btn-outline w-full justify-center text-xs py-3 mt-4">
-            Select Free Explorer
+            Select Free Preview
           </button>
         </div>
 
-        <!-- Pro Wealth -->
+        <!-- Pro Wealth Report -->
         <div class="pricing-card featured flex flex-col justify-between">
           <div class="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-gold-primary text-black font-bold text-[10px] uppercase tracking-wider shadow-lg">
             ⭐ Recommended For Wealth Builders
           </div>
           <div>
-            <span class="text-xs font-bold uppercase text-gold-light tracking-wider">Pro Wealth Plan</span>
+            <span class="text-xs font-bold uppercase text-gold-light tracking-wider">Pro Wealth Report</span>
             <h3 class="text-2xl font-bold text-white mt-1">Full Diagnostic Suite</h3>
-            <p class="text-xs text-slate-300 mt-1">For working professionals seeking actionable wealth alpha.</p>
+            <p class="text-xs text-slate-300 mt-1">Complete one-time diagnostic dossier for working professionals seeking wealth alpha.</p>
             <div class="my-6">
               <span class="text-4xl font-mono font-bold text-gold-light">₹799</span>
-              <span class="text-xs text-slate-300">/ month</span>
-              <span class="block text-[11px] text-emerald-400 mt-0.5">Billed annually (Save ₹2,400)</span>
+              <span class="text-xs text-slate-300">one-time</span>
+              <span class="block text-[11px] text-emerald-400 mt-0.5">Single one-time payment • No recurring subscription</span>
             </div>
             <ul class="text-xs text-slate-200 space-y-3 pb-6 border-t border-white/10 pt-4 font-medium">
               <li class="flex items-center gap-2 text-white">✓ <strong>Complete 6-Pillar Deep Breakdown</strong></li>
+              <li class="flex items-center gap-2 text-white">✓ <strong>Unlimited WealthCheck AI Copilot</strong></li>
               <li class="flex items-center gap-2 text-white">✓ <strong>5-Stock Mega-Cap Overlap Detection</strong></li>
               <li class="flex items-center gap-2 text-white">✓ <strong>Dual-Regime Tax Reclaim Engine</strong></li>
+              <li class="flex items-center gap-2 text-white">✓ <strong>Black Swan Crisis Fire-Drill & Leakage Audit</strong></li>
               <li class="flex items-center gap-2 text-white">✓ <strong>What-If Net Worth Simulation Sandbox</strong></li>
               <li class="flex items-center gap-2 text-white">✓ <strong>Executive 9-Section Printable PDF Dossier</strong></li>
-              <li class="flex items-center gap-2 text-white">✓ Unlimited Re-Assessments & Progress Tracking</li>
             </ul>
           </div>
           <button onclick="window.AppRouter.selectPlan('pro')" class="btn-gold w-full justify-center text-xs py-3 mt-4">
-            Activate Pro Plan &rarr;
+            Unlock Pro Report (₹799 One-Time) &rarr;
           </button>
         </div>
 
-        <!-- Private Client -->
+        <!-- Private Client Dossier -->
         <div class="pricing-card flex flex-col justify-between">
           <div>
             <span class="text-xs font-bold uppercase text-amber-300 tracking-wider">Private Client</span>
-            <h3 class="text-2xl font-bold text-white mt-1">Family Office Suite</h3>
-            <p class="text-xs text-slate-400 mt-1">For affluent families and business leaders.</p>
+            <h3 class="text-2xl font-bold text-white mt-1">Family Office Dossier</h3>
+            <p class="text-xs text-slate-400 mt-1">Comprehensive one-time report and advisory review for affluent families.</p>
             <div class="my-6">
               <span class="text-4xl font-mono font-bold text-white">₹2,499</span>
-              <span class="text-xs text-slate-400">/ month</span>
-              <span class="block text-[11px] text-slate-400 mt-0.5">Annual concierge membership</span>
+              <span class="text-xs text-slate-400">one-time</span>
+              <span class="block text-[11px] text-slate-400 mt-0.5">Single one-time payment • Includes 1-on-1 review</span>
             </div>
             <ul class="text-xs text-slate-300 space-y-3 pb-6 border-t border-white/10 pt-4">
-              <li class="flex items-center gap-2">✓ <strong>Everything in Pro Wealth Plan</strong></li>
+              <li class="flex items-center gap-2">✓ <strong>Everything in Pro Wealth Report</strong></li>
+              <li class="flex items-center gap-2">✓ <strong>Priority AI Copilot Advisory</strong></li>
               <li class="flex items-center gap-2">✓ <strong>Direct RBI Account Aggregator Live Sync</strong></li>
               <li class="flex items-center gap-2">✓ <strong>Estate Will & Succession Legal Audit</strong></li>
-              <li class="flex items-center gap-2">✓ Annual 1-on-1 Review with Senior Wealth Advisory Specialist</li>
+              <li class="flex items-center gap-2">✓ 1-on-1 Review Session with Senior Wealth Specialist</li>
               <li class="flex items-center gap-2">✓ Multi-Entity & Family Trust Structuring Advice</li>
             </ul>
           </div>
           <button onclick="window.AppRouter.selectPlan('private_client')" class="btn-outline w-full justify-center text-xs py-3 mt-4 hover:border-gold-primary">
-            Subscribe to Private Client
+            Unlock Private Client (₹2,499 One-Time)
           </button>
         </div>
       </div>
@@ -1300,10 +1309,8 @@
       </div>
     </div>
   </div>
-    </div>
-  </div>
 
-  <!-- FEATURE UPGRADE MODAL (Gated Subscription Paywall) -->
+  <!-- FEATURE UPGRADE MODAL (One-Time Report Unlock) -->
   <div id="upgrade-modal" class="modal-backdrop no-print">
     <div class="modal-container p-6 sm:p-8 text-center max-w-lg">
       <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-amber-400 to-gold-primary p-0.5 mx-auto mb-4 shadow-xl shadow-gold-primary/30 flex items-center justify-center">
@@ -1312,10 +1319,10 @@
         </div>
       </div>
 
-      <span class="px-3 py-1 rounded-full text-[10px] font-bold bg-gold-primary/20 text-gold-light border border-gold-primary/40 uppercase tracking-widest">Subscriber Exclusive Feature</span>
+      <span class="px-3 py-1 rounded-full text-[10px] font-bold bg-gold-primary/20 text-gold-light border border-gold-primary/40 uppercase tracking-widest">One-Time Report Feature</span>
       <h3 id="upgrade-modal-title" class="text-xl font-bold text-white mt-2">Unlock Full Diagnostic Wealth Alpha</h3>
       <p id="upgrade-modal-desc" class="text-xs text-slate-300 mt-2 max-w-sm mx-auto leading-relaxed">
-        This premium diagnostic module is reserved for Pro and Private Client members. Upgrade today to unlock detailed stock overlap analytics, tax harvesting calculators, and full PDF reporting.
+        This diagnostic module is included in the Pro Wealth Report and Private Client Dossier. Unlock with a single one-time payment—no recurring subscription.
       </p>
 
       <div class="my-6 p-4 rounded-xl bg-white/5 border border-white/10 text-left text-xs space-y-2 max-w-sm mx-auto">
@@ -1332,8 +1339,8 @@
 
       <div class="flex items-center justify-center gap-3">
         <button onclick="document.getElementById('upgrade-modal').classList.remove('active')" class="btn-outline text-xs py-2 px-4">Maybe Later</button>
-        <button onclick="window.AppRouter.selectPlan('pro')" class="btn-gold text-xs py-2.5 px-6">
-          Upgrade to Pro (₹799/mo) &rarr;
+        <button id="btn-upgrade-modal-cta" onclick="window.AppRouter.selectPlan('pro')" class="btn-gold text-xs py-2.5 px-6">
+          Unlock Pro Report (₹799 One-Time) &rarr;
         </button>
       </div>
     </div>

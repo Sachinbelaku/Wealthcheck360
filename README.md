@@ -1,7 +1,7 @@
 # WealthCheck 360 - Personal Financial Health Diagnostics (PWA)
 
 > **The World's #1 Multi-Class Financial Health Diagnostics & Private Wealth Advisory Platform**  
-> Built as a Progressive Web Application (PWA) with a **Public Services Landing Page**, **Production Google Firebase Firestore Integration**, **Subscription-Based Feature Gating**, **The Black Swan Crisis Fire-Drill**, **Hidden Wealth Leakage Scanner**, **WealthCheck AI Copilot**, and **Executive 9-Slide Diagnostic PDF Reports**.
+> Built as a Progressive Web Application (PWA) with a **Public Services Landing Page**, **Production Google Firebase Firestore Integration**, **One-Time Diagnostic Report Pricing**, **The Black Swan Crisis Fire-Drill**, **Hidden Wealth Leakage Scanner**, **WealthCheck AI Copilot**, and **Executive 9-Slide Diagnostic PDF Reports**.
 
 ---
 
